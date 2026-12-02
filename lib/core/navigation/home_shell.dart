@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
@@ -32,10 +32,7 @@ class _HomeShellState extends State<HomeShell> {
       icon: Icon(Icons.restaurant_menu),
       label: 'Catalog',
     ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.shopping_cart),
-      label: 'Orders',
-    ),
+    BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Orders'),
     BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Map'),
     BottomNavigationBarItem(icon: Icon(Icons.star), label: 'Reviews'),
     BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Accounts'),
