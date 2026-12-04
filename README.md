@@ -123,6 +123,14 @@ Catatan modul Map:
 
 ## Pembagian Tugas
 
+### Accounts (Joachim Susatiyo)
+
+Accounts menyediakan pendaftaran dan login pelanggan dan tenant, edit profil,
+dan unggah foto. Pelanggan juga dapat mengelola diet dan alergi, melihat
+rekomendasi menu, serta melihat dan mereset Eco Points. Token DRF tersimpan
+di penyimpanan aman perangkat. Semua data profil dan aktivitas berasal dari
+`/api/v1/accounts/` di Django.
+
 ### Catalog (Muhammad Zaky Robbani)
 
 Modul Catalog menampilkan restoran tenan yang terdaftar dan menampilkan menu item dari setiap tenan
@@ -159,3 +167,7 @@ devenv shell flutter test
 ```
 
 Environment Flutter dan Android didefinisikan pada `devenv.nix`.
+
+Untuk menguji integrasi pada emulator Android, jalankan Django di port 8000
+dengan `10.0.2.2` di `ALLOWED_HOSTS`, lalu jalankan
+`flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000`.
