@@ -1,8 +1,11 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sustainabowl_mobile/app.dart';
 
 void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
   testWidgets('shows the SustainaBowl landing page', (tester) async {
     await tester.pumpWidget(const SustainaBowlApp());
 
@@ -13,7 +16,7 @@ void main() {
     await tester.pumpWidget(const SustainaBowlApp());
 
     final cases = {
-      'Accounts': 'Accounts module',
+      'Accounts': 'Masuk ke SustainaBowl',
       'Catalog': 'Catalog module',
       'Orders': 'Orders module',
       'Map': 'Map module',
