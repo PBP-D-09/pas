@@ -1,26 +1,94 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/accounts/presentation/pages/accounts_form_page.dart';
+import '../../features/accounts/presentation/pages/accounts_history_page.dart';
 import '../../features/accounts/presentation/pages/accounts_page.dart';
+import '../../features/accounts/presentation/providers/accounts_provider.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../features/landing/presentation/pages/landing_page.dart';
 import '../../features/map/presentation/pages/map_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/reviews/presentation/pages/reviews_page.dart';
+import '../navigation/home_shell.dart';
 import 'app_routes.dart';
 
 class AppRouter {
   const AppRouter._();
 
-  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    final page = switch (settings.name) {
-      AppRoutes.accounts => const AccountsPage(),
-      AppRoutes.catalog => const CatalogPage(),
-      AppRoutes.orders => const OrdersPage(),
-      AppRoutes.map => const MapPage(),
-      AppRoutes.reviews => const ReviewsPage(),
-      _ => const LandingPage(),
-    };
+  static GoRouter create(AccountsProvider accounts) => GoRouter(
+    initialLocation: AppRoutes.landing,
+    refreshListenable: accounts,
+    onException: (_, _, router) => router.go(AppRoutes.landing),
+    redirect: (_, state) {
+      final path = state.uri.path;
+      switch (path) {
+        case '/accounts/register':
+        case '/accounts/register/tenant':
+          if (accounts.restoring ||
+              accounts.signedIn ||
+              accounts.sessionError != null) {
+            return AppRoutes.accounts;
+          }
+        case '/accounts/edit':
+          if (!accounts.signedIn || accounts.restoring) {
+            return AppRoutes.accounts;
+          }
+        case '/accounts/history':
+          if (!accounts.isCustomer || accounts.restoring) {
+            return AppRoutes.accounts;
+          }
+      }
+      return null;
+    },
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, navigationShell) =>
+            HomeShell(navigationShell: navigationShell),
+        branches: [
+          _branch(AppRoutes.landing, const LandingPage()),
+          _branch(AppRoutes.catalog, const CatalogPage()),
+          _branch(AppRoutes.orders, const OrdersPage()),
+          _branch(AppRoutes.map, const MapPage()),
+          _branch(AppRoutes.reviews, const ReviewsPage()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.accounts,
+                builder: (_, _) => const AccountsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'register',
+                    builder: (_, _) => const AccountsFormPage(
+                      mode: AccountsFormMode.customerRegistration,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'register/tenant',
+                    builder: (_, _) => const AccountsFormPage(
+                      mode: AccountsFormMode.tenantRegistration,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, _) =>
+                        const AccountsFormPage(mode: AccountsFormMode.edit),
+                  ),
+                  GoRoute(
+                    path: 'history',
+                    builder: (_, _) => const AccountsHistoryPage(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
 
-    return MaterialPageRoute<void>(builder: (_) => page, settings: settings);
-  }
+  static StatefulShellBranch _branch(String path, Widget page) =>
+      StatefulShellBranch(
+        routes: [GoRoute(path: path, builder: (_, _) => page)],
+      );
 }
