@@ -7,7 +7,13 @@ import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/accounts/presentation/providers/accounts_provider.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../features/landing/presentation/pages/landing_page.dart';
+import '../../features/map/data/datasources/map_remote_data_source.dart';
+import '../../features/map/data/repositories/map_repository_impl.dart';
+import '../../features/map/domain/repositories/map_repository.dart';
+import '../../features/map/presentation/pages/address_form_page.dart';
+import '../../features/map/presentation/pages/addresses_page.dart';
 import '../../features/map/presentation/pages/map_page.dart';
+import '../../features/map/presentation/pages/tenant_location_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/reviews/presentation/pages/reviews_page.dart';
 import '../navigation/home_shell.dart';
@@ -21,6 +27,23 @@ class AppRouter {
     AccountsProvider accounts, {
     required HttpApiClient httpClient,
     required Future<String?> Function() readToken,
+    MapRepository? mapRepository,
+  }) => _create(
+    accounts,
+    httpClient: httpClient,
+    readToken: readToken,
+    mapRepository:
+        mapRepository ??
+        MapRepositoryImpl(
+          MapRemoteDataSource(apiClient: httpClient, readToken: readToken),
+        ),
+  );
+
+  static GoRouter _create(
+    AccountsProvider accounts, {
+    required HttpApiClient httpClient,
+    required Future<String?> Function() readToken,
+    required MapRepository mapRepository,
   }) => GoRouter(
     initialLocation: AppRoutes.landing,
     refreshListenable: accounts,
@@ -54,7 +77,41 @@ class AppRouter {
           _branch(AppRoutes.landing, const LandingPage()),
           _branch(AppRoutes.catalog, const CatalogPage()),
           _branch(AppRoutes.orders, const OrdersPage()),
-          _branch(AppRoutes.map, const MapPage()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.map,
+                builder: (_, _) => MapPage(repository: mapRepository),
+                routes: [
+                  GoRoute(
+                    path: 'addresses',
+                    builder: (_, _) => AddressesPage(repository: mapRepository),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (_, _) =>
+                            AddressFormPage(repository: mapRepository),
+                      ),
+                      GoRoute(
+                        path: ':addressId/edit',
+                        builder: (_, state) => AddressFormPage(
+                          repository: mapRepository,
+                          addressId: int.tryParse(
+                            state.pathParameters['addressId']!,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'tenant-location',
+                    builder: (_, _) =>
+                        TenantLocationPage(repository: mapRepository),
+                  ),
+                ],
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
