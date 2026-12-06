@@ -5,9 +5,14 @@ import 'package:http/testing.dart';
 
 import 'package:sustainabowl_mobile/app.dart';
 import 'package:sustainabowl_mobile/core/network/http_api_client.dart';
+import 'package:sustainabowl_mobile/features/map/presentation/widgets/map_widgets.dart';
 
 void main() {
-  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    // Jangan unduh tile OpenStreetMap saat tes.
+    OsmMap.showTiles = false;
+  });
 
   testWidgets('shows the SustainaBowl landing page', (tester) async {
     await tester.pumpWidget(const SustainaBowlApp());
@@ -18,8 +23,22 @@ void main() {
   testWidgets('bottom navigation reaches every module page', (tester) async {
     final client = HttpApiClient(
       client: MockClient((request) async {
-        expect(request.url.path, '/api/v1/reviews/menus/');
-        return http.Response('{"results":[],"next":null,"previous":null}', 200);
+        return switch (request.url.path) {
+          '/api/v1/reviews/menus/' => http.Response(
+            '{"results":[],"next":null,"previous":null}',
+            200,
+          ),
+          '/api/v1/map/tenants/' => http.Response(
+            '{"count":0,"center":{"latitude":-6.175392,'
+            '"longitude":106.827153},"results":[]}',
+            200,
+          ),
+          '/api/v1/map/tenants/filters/' => http.Response(
+            '{"cities":[],"categories":[],"radius_km":[1,3,5,10]}',
+            200,
+          ),
+          final path => fail('Unexpected request to $path'),
+        };
       }),
     );
     await tester.pumpWidget(SustainaBowlApp(httpClient: client));
@@ -28,7 +47,7 @@ void main() {
       'Accounts': 'Masuk ke SustainaBowl',
       'Catalog': 'Catalog module',
       'Orders': 'Orders module',
-      'Map': 'Map module',
+      'Map': 'Peta Tenan',
       'Reviews': 'Pilih menu',
     };
 

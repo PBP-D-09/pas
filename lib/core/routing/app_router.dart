@@ -7,6 +7,9 @@ import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/accounts/presentation/providers/accounts_provider.dart';
 import '../../features/catalog/presentation/pages/catalog_page.dart';
 import '../../features/landing/presentation/pages/landing_page.dart';
+import '../../features/map/data/datasources/map_remote_data_source.dart';
+import '../../features/map/data/repositories/map_repository_impl.dart';
+import '../../features/map/domain/repositories/map_repository.dart';
 import '../../features/map/presentation/pages/map_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/reviews/presentation/pages/reviews_page.dart';
@@ -21,6 +24,23 @@ class AppRouter {
     AccountsProvider accounts, {
     required HttpApiClient httpClient,
     required Future<String?> Function() readToken,
+    MapRepository? mapRepository,
+  }) => _create(
+    accounts,
+    httpClient: httpClient,
+    readToken: readToken,
+    mapRepository:
+        mapRepository ??
+        MapRepositoryImpl(
+          MapRemoteDataSource(apiClient: httpClient, readToken: readToken),
+        ),
+  );
+
+  static GoRouter _create(
+    AccountsProvider accounts, {
+    required HttpApiClient httpClient,
+    required Future<String?> Function() readToken,
+    required MapRepository mapRepository,
   }) => GoRouter(
     initialLocation: AppRoutes.landing,
     refreshListenable: accounts,
@@ -54,7 +74,14 @@ class AppRouter {
           _branch(AppRoutes.landing, const LandingPage()),
           _branch(AppRoutes.catalog, const CatalogPage()),
           _branch(AppRoutes.orders, const OrdersPage()),
-          _branch(AppRoutes.map, const MapPage()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.map,
+                builder: (_, _) => MapPage(repository: mapRepository),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
