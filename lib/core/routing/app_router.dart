@@ -10,6 +10,8 @@ import '../../features/landing/presentation/pages/landing_page.dart';
 import '../../features/map/data/datasources/map_remote_data_source.dart';
 import '../../features/map/data/repositories/map_repository_impl.dart';
 import '../../features/map/domain/repositories/map_repository.dart';
+import '../../features/map/presentation/pages/address_form_page.dart';
+import '../../features/map/presentation/pages/addresses_page.dart';
 import '../../features/map/presentation/pages/map_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/reviews/presentation/pages/reviews_page.dart';
@@ -79,6 +81,28 @@ class AppRouter {
               GoRoute(
                 path: AppRoutes.map,
                 builder: (_, _) => MapPage(repository: mapRepository),
+                routes: [
+                  GoRoute(
+                    path: 'addresses',
+                    builder: (_, _) => AddressesPage(repository: mapRepository),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (_, _) =>
+                            AddressFormPage(repository: mapRepository),
+                      ),
+                      GoRoute(
+                        path: ':addressId/edit',
+                        builder: (_, state) => AddressFormPage(
+                          repository: mapRepository,
+                          addressId: int.tryParse(
+                            state.pathParameters['addressId']!,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
