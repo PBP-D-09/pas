@@ -11,12 +11,17 @@ import '../../features/map/presentation/pages/map_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/reviews/presentation/pages/reviews_page.dart';
 import '../navigation/home_shell.dart';
+import '../network/http_api_client.dart';
 import 'app_routes.dart';
 
 class AppRouter {
   const AppRouter._();
 
-  static GoRouter create(AccountsProvider accounts) => GoRouter(
+  static GoRouter create(
+    AccountsProvider accounts, {
+    required HttpApiClient httpClient,
+    required Future<String?> Function() readToken,
+  }) => GoRouter(
     initialLocation: AppRoutes.landing,
     refreshListenable: accounts,
     onException: (_, _, router) => router.go(AppRoutes.landing),
@@ -50,7 +55,29 @@ class AppRouter {
           _branch(AppRoutes.catalog, const CatalogPage()),
           _branch(AppRoutes.orders, const OrdersPage()),
           _branch(AppRoutes.map, const MapPage()),
-          _branch(AppRoutes.reviews, const ReviewsPage()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.reviews,
+                builder: (_, _) => ReviewsPage(apiClient: httpClient),
+                routes: [
+                  GoRoute(
+                    path: ':menuUuid',
+                    name: AppRoutes.menuReviews,
+                    builder: (_, state) {
+                      final uuid = state.pathParameters['menuUuid']!;
+                      return ReviewsPage(
+                        key: ValueKey(uuid),
+                        menuUuid: uuid,
+                        apiClient: httpClient,
+                        readToken: readToken,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(

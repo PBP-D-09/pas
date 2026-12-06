@@ -9,6 +9,27 @@ class ReviewsPageModel extends ReviewsPageData {
     required super.reviews,
   });
 
+  static ReviewMenuPage menuChoicesFromJson(Map<String, Object?> json) {
+    final results = json['results'];
+    if (results is! List) {
+      throw const FormatException('Expected a list for results.');
+    }
+    return (
+      menus: results
+          .map((value) {
+            final menu = _asJsonMap(value, 'results[]');
+            return (
+              uuid: _asString(menu['uuid'], 'uuid'),
+              name: _asString(menu['name'], 'name'),
+              tenant: _asString(menu['tenant'], 'tenant'),
+            );
+          })
+          .toList(growable: false),
+      previous: _asNullableInt(json['previous'], 'previous'),
+      next: _asNullableInt(json['next'], 'next'),
+    );
+  }
+
   factory ReviewsPageModel.fromJson(Map<String, Object?> json) {
     final menu = _asJsonMap(json['menu'], 'menu');
     final summary = _asJsonMap(json['summary'], 'summary');

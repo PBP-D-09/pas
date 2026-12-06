@@ -21,39 +21,6 @@ class ReviewsLoadingState extends StatelessWidget {
   }
 }
 
-class ReviewsNoMenuState extends StatelessWidget {
-  const ReviewsNoMenuState({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.rate_review_outlined, size: 48, color: colors.primary),
-            const SizedBox(height: 16),
-            Text(
-              'Pilih menu terlebih dahulu',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'UUID menu diperlukan untuk memuat ulasan. Buka Reviews dari detail menu setelah Catalog meneruskan UUID-nya.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: colors.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class ReviewsErrorState extends StatelessWidget {
   const ReviewsErrorState({
     required this.message,
@@ -251,6 +218,30 @@ class ReviewsSummaryCard extends StatelessWidget {
               label: 'Sustainable packaging',
               average: summary.packagingAverage,
             ),
+            if (summary.total > 0 && summary.distribution.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text('Distribusi rating rasa'),
+                children: [
+                  for (final entry in summary.distribution)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          Text('${entry.rating} ★'),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: LinearProgressIndicator(
+                              value: entry.percentage / 100,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text('${entry.count}'),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
           ],
         ),
       ),
@@ -259,9 +250,18 @@ class ReviewsSummaryCard extends StatelessWidget {
 }
 
 class ReviewCard extends StatelessWidget {
-  const ReviewCard({required this.review, super.key});
+  const ReviewCard({
+    required this.review,
+    this.onEdit,
+    this.onDelete,
+    this.onHelpful,
+    super.key,
+  });
 
   final Review review;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final VoidCallback? onHelpful;
 
   @override
   Widget build(BuildContext context) {
@@ -344,19 +344,29 @@ class ReviewCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
-                Icon(
-                  Icons.thumb_up_alt_outlined,
-                  size: 16,
-                  color: colors.primary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '${review.helpfulCount} merasa review ini membantu',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colors.onSurfaceVariant),
-                ),
+                if (onHelpful == null)
+                  Text(
+                    '${review.helpfulCount} merasa review ini membantu',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else
+                  OutlinedButton.icon(
+                    onPressed: onHelpful,
+                    icon: Icon(
+                      review.hasVotedHelpful
+                          ? Icons.thumb_up_alt
+                          : Icons.thumb_up_alt_outlined,
+                    ),
+                    label: Text('Membantu (${review.helpfulCount})'),
+                  ),
+                if (onEdit != null)
+                  TextButton(onPressed: onEdit, child: const Text('Edit')),
+                if (onDelete != null)
+                  TextButton(onPressed: onDelete, child: const Text('Hapus')),
               ],
             ),
           ],
@@ -504,4 +514,86 @@ String _formatDate(DateTime date) {
     'Des',
   ];
   return '${date.day} ${months[date.month - 1]} ${date.year}';
+}
+
+class ReviewFiltersDialog extends StatefulWidget {
+  const ReviewFiltersDialog({super.key, required this.filters});
+
+  final Map<String, String> filters;
+
+  @override
+  State<ReviewFiltersDialog> createState() => _ReviewFiltersDialogState();
+}
+
+class _ReviewFiltersDialogState extends State<ReviewFiltersDialog> {
+  late final _filters = Map<String, String>.of(widget.filters);
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: const Text('Filter review'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _field('rating', 'Rating rasa', {
+          '': 'Semua rating',
+          for (var rating = 5; rating >= 1; rating--) '$rating': '$rating / 5',
+        }),
+        _field('sentiment', 'Sentimen', const {
+          '': 'Semua sentimen',
+          'positive': 'Positif',
+          'neutral': 'Netral',
+          'negative': 'Negatif',
+        }),
+        _field('packaging', 'Kepuasan kemasan', const {
+          '': 'Semua tingkat',
+          'very_satisfied': 'Sangat puas',
+          'satisfied': 'Puas',
+          'neutral': 'Netral',
+          'unsatisfied': 'Tidak puas',
+        }),
+        _field('sort', 'Urutkan', const {
+          'newest': 'Terbaru',
+          'oldest': 'Terlama',
+          'helpful': 'Paling membantu',
+          'highest': 'Rating tertinggi',
+        }, fallback: 'newest'),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context, <String, String>{}),
+        child: const Text('Reset'),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, _filters),
+        child: const Text('Terapkan'),
+      ),
+    ],
+  );
+
+  Widget _field(
+    String key,
+    String label,
+    Map<String, String> choices, {
+    String fallback = '',
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: DropdownButtonFormField<String>(
+      isExpanded: true,
+      initialValue: _filters[key] ?? fallback,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final choice in choices.entries)
+          DropdownMenuItem(value: choice.key, child: Text(choice.value)),
+      ],
+      onChanged: (value) {
+        if (value == null || value.isEmpty) {
+          _filters.remove(key);
+        } else {
+          _filters[key] = value;
+        }
+      },
+    ),
+  );
 }

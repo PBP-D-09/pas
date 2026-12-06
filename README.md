@@ -123,6 +123,18 @@ Catatan modul Map:
 - Alamat milik pengguna lain dibalas `404`. Alamat pertama otomatis menjadi alamat utama, dan hanya ada satu alamat utama per akun.
 - Koordinat dikirim dan diterima sebagai angka, lalu dibulatkan ke 6 angka desimal.
 
+Endpoint Django REST Framework modul **Reviews**:
+
+| Endpoint | Method | Akses |
+| --- | --- | --- |
+| `/api/v1/reviews/menus/` | GET | Publik |
+| `/api/v1/reviews/menus/<uuid>/` | GET | Publik |
+| `/api/v1/reviews/menus/<uuid>/` | POST | Pelanggan |
+| `/api/v1/reviews/<id>/` | GET | Publik |
+| `/api/v1/reviews/<id>/` | PATCH | Pelanggan pemilik review |
+| `/api/v1/reviews/<id>/` | DELETE | Pemilik review |
+| `/api/v1/reviews/<id>/helpful/` | POST | Pengguna yang login |
+
 ## Pembagian Tugas
 
 ### Accounts (Joachim Susatiyo)
@@ -150,6 +162,17 @@ Modul Map menampilkan lokasi tenan pada peta OpenStreetMap dan mengelola alamat 
 - **Alamat pengiriman (pelanggan)**: CRUD alamat pengiriman dengan memilih titik di peta atau mencari alamat lewat Nominatim, mengisi patokan lokasi dan catatan kurir, serta memilih alamat utama yang dipakai saat checkout di modul Orders.
 - **Lokasi tenan (tenant)**: tenant mengatur titik lokasi usaha, alamat, jam operasional, dan radius pengiriman.
 - **Integrasi**: semua data berasal dari endpoint `/api/v1/map/` pada web Django, diakses melalui `ApiClient` di `lib/core/network/` dan Clean Architecture di `lib/features/map/`.
+
+### Reviews (I Komang Arka Darma Laksana)
+
+Reviews menampilkan ulasan per menu, ringkasan rating rasa dan kemasan, serta
+filter dan paginasi. Pelanggan dapat menulis dan mengedit ulasan dengan foto
+opsional. Pemilik dapat menghapus ulasannya dan pengguna yang login dapat
+menandai ulasan sebagai membantu.
+
+Tab Reviews mengambil UUID dari menu Django. Catalog dapat membuka ulasan
+melalui rute bernama `AppRoutes.menuReviews` dengan parameter `menuUuid`.
+Data berasal dari DRF dan aksi terautentikasi memakai token Accounts.
 
 ## Menjalankan Project
 

@@ -43,8 +43,11 @@ class HttpApiClient implements ApiClient {
     required String filename,
     required String contentType,
     required List<int> bytes,
+    String method = 'POST',
+    Map<String, String> fields = const {},
   }) {
-    final request = http.MultipartRequest('POST', resolve(path))
+    final request = http.MultipartRequest(method, resolve(path))
+      ..fields.addAll(fields)
       ..files.add(
         http.MultipartFile.fromBytes(
           field,
