@@ -92,13 +92,12 @@ Endpoint Django REST Framework modul **Catalog**:
 | `/api/v1/catalog/tenant-cuisine/`                    | GET              | Publik             |
 | `/api/v1/catalog/allergen-ingredient/`	           | GET              | Publik             |
 | `/api/v1/catalog/tenants/<id>/menu-item/`            | GET              | Login              |
-| `/api/v1/catalog/tenants/<id>/menu-category/`        | GET              | Tenant             |
-| `/api/v1/catalog/tenants/menu-item/add/`             | POST             | Tenant             |
-| `/api/v1/catalog/tenants/menu-item/<id>/edit/`       | GET              | Tenant             |
+| `/api/v1/catalog/tenants/<id>/menu-item/<id>/`       | GET              | Login              |
+| `/api/v1/catalog/tenants/<id>/menu-category/`        | GET              | Login              |
+| `/api/v1/catalog/tenants/<id>/menu-category/<id>/`   | GET              | Login              |
+| `/api/v1/catalog/tenants/menu-item/save/`            | POST             | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/<id>/save/`       | PATCH            | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/<id>/delete/`     | DELETE           | Tenant             |
-| `/api/v1/catalog/tenants/menu-category/add/`         | POST             | Tenant             |
-| `/api/v1/catalog/tenants/menu-category/<id>/edit/`   | GET              | Tenant             |
 | `/api/v1/catalog/tenants/menu-category/save/`        | POST             | Tenant             |
 | `/api/v1/catalog/tenants/menu-category/<id>/save/`   | PATCH            | Tenant             |
 | `/api/v1/catalog/tenants/menu-category/<id>/delete/` | DELETE           | Tenant             |
