@@ -13,6 +13,7 @@ import '../../features/map/domain/repositories/map_repository.dart';
 import '../../features/map/presentation/pages/address_form_page.dart';
 import '../../features/map/presentation/pages/addresses_page.dart';
 import '../../features/map/presentation/pages/map_page.dart';
+import '../../features/map/presentation/pages/tenant_location_page.dart';
 import '../../features/orders/presentation/pages/orders_page.dart';
 import '../../features/reviews/presentation/pages/reviews_page.dart';
 import '../navigation/home_shell.dart';
@@ -101,6 +102,11 @@ class AppRouter {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'tenant-location',
+                    builder: (_, _) =>
+                        TenantLocationPage(repository: mapRepository),
                   ),
                 ],
               ),
