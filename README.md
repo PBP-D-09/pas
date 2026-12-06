@@ -155,12 +155,13 @@ Modul Catalog menampilkan restoran tenan yang terdaftar dan menampilkan menu ite
 
 ### Map (Awiddy Munaya Rajanadoli)
 
-Modul Map menampilkan lokasi tenan pada peta OpenStreetMap dan mengelola alamat pengiriman pengguna di aplikasi mobile.
+Modul Map menampilkan lokasi tenan pada peta OpenStreetMap (`flutter_map`) dan mengelola alamat pengiriman serta lokasi usaha. Semua data berasal dari endpoint `/api/v1/map/` pada web Django.
 
-- **Peta tenan (publik)**: menampilkan pin lokasi tenan beserta jam buka, kategori makanan, radius pengiriman, dan jarak dari posisi pengguna. Daftar dapat difilter berdasarkan kota, kategori, status buka, dan radius.
-- **Alamat pengiriman (pelanggan)**: CRUD alamat pengiriman dengan memilih titik di peta atau mencari alamat lewat Nominatim, mengisi patokan lokasi dan catatan kurir, serta memilih alamat utama yang dipakai saat checkout di modul Orders.
-- **Lokasi tenan (tenant)**: tenant mengatur titik lokasi usaha, alamat, jam operasional, dan radius pengiriman.
-- **Integrasi**: semua data berasal dari endpoint `/api/v1/map/` pada web Django, diakses melalui `ApiClient` di `lib/core/network/` dan Clean Architecture di `lib/features/map/`.
+- **Peta tenan (publik, tab Map)**: pin lokasi tenan di peta dan daftar kartu tenan dengan status buka/tutup, kategori, jam operasional, dan jarak. Ketuk pin atau kartu untuk melihat detail beserta lingkaran radius pengiriman. Pencarian nama/area dan filter kota, kategori, radius (1/3/5/10 km), serta "buka sekarang". Nomor telepon tenan hanya tampil untuk pengguna yang sudah login.
+- **Alamat pengiriman (pelanggan, tombol "Alamat saya")**: daftar alamat tersimpan, tambah dan ubah alamat dengan menaruh pin di peta atau mencari alamat (Nominatim lewat Django), lalu kolom alamat terisi otomatis. Pelanggan dapat menghapus alamat dengan konfirmasi dan memilih alamat utama. Di peta, chip "Dekat <label alamat utama>" mengurutkan tenan dari alamat utama.
+- **Lokasi usaha (tenant, tombol "Lokasi usaha")**: tenant menaruh pin lokasi usaha, mengisi alamat, kota, kategori, jam buka/tutup, dan radius pengiriman (0,5–50 km), lalu bisa menghapus lokasi dari peta.
+- **Validasi**: isian wajib tidak boleh kosong atau hanya spasi, panjang maksimal mengikuti model Django, nomor telepon minimal 8 angka, titik peta wajib dipilih, dan radius dibatasi 0,5–50 km. Error dari server ditampilkan di kolom yang bersangkutan.
+- **Struktur**: `lib/features/map/` mengikuti Clean Architecture (`data`, `domain`, `presentation`). Rute: `/map`, `/map/addresses`, `/map/addresses/new`, `/map/addresses/<id>/edit`, dan `/map/tenant-location`. Tes ada di `test/features/map/`.
 
 ### Reviews (I Komang Arka Darma Laksana)
 
