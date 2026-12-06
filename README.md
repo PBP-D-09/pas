@@ -89,8 +89,10 @@ Endpoint Django REST Framework modul **Catalog**:
 
 | Endpoint                                             | Method           | Akses              |
 | ---------------------------------------------------- | ---------------- | ------------------ |
-| `/api/v1/catalog/tenants/<id>/,`                     | GET              | Login              |
-| `/api/v1/catalog/tenants/<id>/manage/`               | GET              | Tenant             |
+| `/api/v1/catalog/tenant-cuisine/`                    | GET              | Publik             |
+| `/api/v1/catalog/allergen-ingredient/`	           | GET              | Publik             |
+| `/api/v1/catalog/tenants/<id>/menu-item/`            | GET              | Login              |
+| `/api/v1/catalog/tenants/<id>/menu-category/`        | GET              | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/add/`             | POST             | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/<id>/edit/`       | GET              | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/<id>/save/`       | PATCH            | Tenant             |
