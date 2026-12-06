@@ -15,9 +15,10 @@ import 'features/accounts/domain/repositories/accounts_repository.dart';
 import 'features/accounts/presentation/providers/accounts_provider.dart';
 
 class SustainaBowlApp extends StatefulWidget {
-  const SustainaBowlApp({super.key, this.accountsRepository});
+  const SustainaBowlApp({super.key, this.accountsRepository, this.httpClient});
 
   final AccountsRepository? accountsRepository;
+  final HttpApiClient? httpClient;
 
   @override
   State<SustainaBowlApp> createState() => _SustainaBowlAppState();
@@ -30,18 +31,23 @@ class _SustainaBowlAppState extends State<SustainaBowlApp> {
   @override
   void initState() {
     super.initState();
-    const httpClient = HttpApiClient();
+    final httpClient = widget.httpClient ?? const HttpApiClient();
+    final sessionStorage = AccountsLocalDataSource(
+      baseUrl: httpClient.baseUrl,
+      storage: const FlutterSecureStorage(),
+    );
     _accounts = AccountsProvider(
       widget.accountsRepository ??
           AccountsRepositoryImpl(
-            const AccountsRemoteDataSource(httpClient),
-            AccountsLocalDataSource(
-              baseUrl: httpClient.baseUrl,
-              storage: const FlutterSecureStorage(),
-            ),
+            AccountsRemoteDataSource(httpClient),
+            sessionStorage,
           ),
     );
-    _router = AppRouter.create(_accounts);
+    _router = AppRouter.create(
+      _accounts,
+      httpClient: httpClient,
+      readToken: sessionStorage.readToken,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_accounts.restore());
     });

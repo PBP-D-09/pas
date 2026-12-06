@@ -7,4 +7,5 @@ class AppRoutes {
   static const orders = '/orders';
   static const map = '/map';
   static const reviews = '/reviews';
+  static const menuReviews = 'menuReviews';
 }

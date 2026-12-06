@@ -6,7 +6,9 @@ class GetReviews {
 
   final ReviewsRepository repository;
 
-  Future<ReviewsPageData> call(String menuUuid) {
-    return repository.getReviews(menuUuid);
-  }
+  Future<ReviewsPageData> call(
+    String menuUuid, {
+    int page = 1,
+    Map<String, String> filters = const {},
+  }) => repository.getReviews(menuUuid, page: page, filters: filters);
 }
