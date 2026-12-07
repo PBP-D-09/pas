@@ -11,7 +11,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
   @override
   Future<List<TenantCuisine>> getTenantCuisines() async {
     final response = await remoteDataSource.getTenantCuisines();
-  
+
     final data = response as List;
 
     return data.map((json) {
@@ -23,13 +23,13 @@ class CatalogRepositoryImpl implements CatalogRepository {
   }
 
   @override
-  Future<List<TenantCuisine>> getAllergenIngredients() async {
+  Future<List<AllergenIngredient>> getAllergenIngredients() async {
     final response = await remoteDataSource.getAllergenIngredients();
-  
+
     final data = response as List;
 
     return data.map((json) {
-      final model = TenantCuisineModel.fromJson(
+      final model = AllergenIngredientModel.fromJson(
         Map<String, dynamic>.from(json as Map),
       );
       return model.toEntity();
@@ -52,7 +52,10 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<MenuItem> getMenuItem(int tenantId, String menuItemId) async {
-    final response = await remoteDataSource.getMenuItem(tenantId,menuItemId);
+    final response = await remoteDataSource.getMenuItem(
+      tenantId,
+      menuItemId,
+    );
 
     return MenuItemModel.fromJson(
       Map<String, dynamic>.from(response as Map),
@@ -74,11 +77,144 @@ class CatalogRepositoryImpl implements CatalogRepository {
   }
 
   @override
-  Future<MenuCategory> getMenuCategory(int tenantId, int id) async {
-    final response = await remoteDataSource.getMenuCategories(tenantId);
+  Future<MenuCategory> getMenuCategory(int tenantId,int menuCategoryId) async {
+    final response = await remoteDataSource.getMenuCategory(
+      tenantId,
+      menuCategoryId,
+    );
 
     return MenuCategoryModel.fromJson(
-      Map<String, dynamic>.from(response as Map)
+      Map<String, dynamic>.from(response as Map),
     ).toEntity();
+  }
+
+  @override
+  Future<MenuItem> createMenuItem({
+    required int tenantId,
+    required String name,
+    required String description,
+    required int price,
+    required bool vegetarian,
+    required int? category,
+    required String? allergenInfo,
+    required String token
+  }) async {
+    final data = {
+      'tenantId': tenantId,
+      'name': name,
+      'description': description,
+      'price': price,
+      'vegetarian': vegetarian,
+      'category': category,
+      'allergen_info': allergenInfo,
+    };
+
+    final response = await remoteDataSource.createMenuItem(
+      data,
+      token: token,
+    );
+
+    return MenuItemModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    ).toEntity();
+  }
+
+  @override
+  Future<MenuCategory> createMenuCategory({
+    required int tenantId,
+    required String name,
+    required String token,
+  }) async {
+    final data = {
+      'tenantId': tenantId,
+      'name': name,
+    };
+
+    final response = await remoteDataSource.createMenuCategory(
+      data,
+      token: token,
+    );
+
+    return MenuCategoryModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    ).toEntity();
+  }
+
+  @override
+  Future<MenuItem> updateMenuItem({
+    required String menuItemId,
+    required int tenantId,
+    required String name,
+    required String description,
+    required int price,
+    required bool vegetarian,
+    required int? category,
+    required String? allergenInfo,
+    required String token
+  }) async {
+    final data = {
+      'tenantId': tenantId,
+      'name': name,
+      'description': description,
+      'price': price,
+      'vegetarian': vegetarian,
+      'category': category,
+      'allergen_info': allergenInfo,
+    };
+
+    final response = await remoteDataSource.updateMenuItem(
+      menuItemId,
+      data,
+      token: token,
+    );
+
+    return MenuItemModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    ).toEntity();
+  }
+
+  @override
+  Future<MenuCategory> updateMenuCategory({
+    required int menuCategoryId,
+    required int tenantId,
+    required String name,
+    required String token,
+  }) async {
+    final data = {
+      'tenantId': tenantId,
+      'name': name,
+    };
+
+    final response = await remoteDataSource.updateMenuCategory(
+      menuCategoryId,
+      data,
+      token: token,
+    );
+
+    return MenuCategoryModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    ).toEntity();
+  }
+
+  @override
+  Future<void> deleteMenuItem({
+    required String menuItemId,
+    required String token,
+  }) async {
+    await remoteDataSource.deleteMenuItem(
+      menuItemId,
+      token: token,
+    );
+  }
+
+  @override
+  Future<void> deleteMenuCategory({
+    required int menuCategoryId,
+    required String token,
+  }) async {
+    await remoteDataSource.deleteMenuCategory(
+      menuCategoryId,
+      token: token,
+    );
   }
 }

@@ -62,16 +62,6 @@ class AllergenIngredientModel {
   }
 }
 
-class AllergenIngredient {
-  const AllergenIngredient({
-    required this.id,
-    required this.name,
-  });
-
-  final int id;
-  final String name;
-}
-
 class MenuItemModel {
   const MenuItemModel({
     required this.id,
