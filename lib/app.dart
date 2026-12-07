@@ -8,14 +8,23 @@ import 'package:provider/provider.dart';
 import 'core/network/http_api_client.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+
 import 'features/accounts/data/datasources/accounts_local_data_source.dart';
 import 'features/accounts/data/datasources/accounts_remote_data_source.dart';
 import 'features/accounts/data/repositories/accounts_repository_impl.dart';
 import 'features/accounts/domain/repositories/accounts_repository.dart';
 import 'features/accounts/presentation/providers/accounts_provider.dart';
 
+import 'features/catalog/catalog_dependencies.dart';
+import 'features/catalog/presentation/providers/fetch_provider.dart';
+import 'features/catalog/presentation/providers/manage_provider.dart';
+
 class SustainaBowlApp extends StatefulWidget {
-  const SustainaBowlApp({super.key, this.accountsRepository, this.httpClient});
+  const SustainaBowlApp({
+    super.key,
+    this.accountsRepository,
+    this.httpClient,
+  });
 
   final AccountsRepository? accountsRepository;
   final HttpApiClient? httpClient;
@@ -25,29 +34,50 @@ class SustainaBowlApp extends StatefulWidget {
 }
 
 class _SustainaBowlAppState extends State<SustainaBowlApp> {
+  late final HttpApiClient _httpClient;
+
   late final AccountsProvider _accounts;
+  late final CatalogFetchProvider _catalogFetch;
+  late final CatalogManageProvider _catalogManage;
+
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
-    final httpClient = widget.httpClient ?? const HttpApiClient();
+
+    // HTTP client
+    _httpClient = widget.httpClient ?? const HttpApiClient();
+
+    // Session storage
     final sessionStorage = AccountsLocalDataSource(
-      baseUrl: httpClient.baseUrl,
+      baseUrl: _httpClient.baseUrl,
       storage: const FlutterSecureStorage(),
     );
+
+    // Accounts
     _accounts = AccountsProvider(
       widget.accountsRepository ??
           AccountsRepositoryImpl(
-            AccountsRemoteDataSource(httpClient),
+            AccountsRemoteDataSource(_httpClient),
             sessionStorage,
           ),
     );
+
+    // Catalog
+    final catalogProviders =
+        CatalogDependencies.create(_httpClient);
+
+    _catalogFetch = catalogProviders.fetchProvider;
+    _catalogManage = catalogProviders.manageProvider;
+
+    // Router
     _router = AppRouter.create(
       _accounts,
-      httpClient: httpClient,
+      httpClient: _httpClient,
       readToken: sessionStorage.readToken,
     );
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_accounts.restore());
     });
@@ -57,12 +87,18 @@ class _SustainaBowlAppState extends State<SustainaBowlApp> {
   void dispose() {
     _router.dispose();
     _accounts.dispose();
+    _catalogFetch.dispose();
+    _catalogManage.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => ChangeNotifierProvider.value(
-    value: _accounts,
+  Widget build(BuildContext context) => MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: _accounts),
+      ChangeNotifierProvider.value(value: _catalogFetch),
+      ChangeNotifierProvider.value(value: _catalogManage),
+    ],
     child: MaterialApp.router(
       title: 'SustainaBowl',
       debugShowCheckedModeBanner: false,
