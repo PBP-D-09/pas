@@ -7,6 +7,7 @@ class MenuItemCard extends StatelessWidget {
 
   final MenuItem menuItem; 
   
+  @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: () => (),
     child: Card(),

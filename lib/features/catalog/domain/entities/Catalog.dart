@@ -1,5 +1,22 @@
-import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+class TenantCuisine {
+  const TenantCuisine({
+    required this.id,
+    required this.name,
+  });
+
+  final int id;
+  final String name;
+}
+
+class AllergenIngredient {
+  const AllergenIngredient({
+    required this.id,
+    required this.name,
+  });
+
+  final int id;
+  final String name;
+}
 
 class MenuItem {
   const MenuItem({
@@ -23,4 +40,16 @@ class MenuItem {
   final String? allergenInfo;
   final bool vegetarian;
   final int price;
+}
+
+class MenuCategory {
+  const MenuCategory({
+    required this.id,
+    required this.tenantId,
+    required this.name,
+  });
+
+  final int id;
+  final int tenantId;
+  final String name; 
 }
