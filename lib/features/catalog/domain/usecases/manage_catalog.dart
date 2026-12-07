@@ -112,3 +112,19 @@ class DeleteMenuItem {
     );
   }
 }
+
+class DeleteMenuCategory {
+  const DeleteMenuCategory(this.repository);
+
+  final CatalogRepository repository;
+
+  Future<void> call({
+    required int menuCategoryId,
+    required String token,
+  }) {
+    return repository.deleteMenuCategory(
+      menuCategoryId: menuCategoryId,
+      token: token,
+    );
+  }
+}
