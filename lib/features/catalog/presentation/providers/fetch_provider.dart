@@ -24,7 +24,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   final GetMenuCategory getMenuCategory;
 
   // Data
-  List<TenantProfile> _tenants = [];
+  Map<int, TenantProfile> _tenants = {};
   List<TenantCuisine> _tenantCuisines = [];
   List<AllergenIngredient> _allergenIngredients = [];
   List<MenuItem> _menuItems = [];
@@ -51,7 +51,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   String? _menuCategoryError;
 
   // Getters
-  List<TenantProfile> get tenants => _tenants;
+  Map<int, TenantProfile> get tenants => _tenants;
   List<TenantCuisine> get tenantCuisines => _tenantCuisines;
   List<AllergenIngredient> get allergenIngredients =>
       _allergenIngredients;

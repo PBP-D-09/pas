@@ -8,8 +8,9 @@ class GetTenants {
 
   final CatalogRepository repository;
 
-  Future<List<TenantProfile>> call() =>
-    repository.getTenants();
+  Future<Map<int, TenantProfile>> call() {
+    return repository.getTenants();
+  }
 }
 
 class GetTenantCuisines {

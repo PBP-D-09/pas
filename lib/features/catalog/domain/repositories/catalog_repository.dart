@@ -2,7 +2,7 @@ import '../../../accounts/domain/entities/account.dart';
 import '../entities/catalog.dart';
 
 abstract interface class CatalogRepository {
-  Future<List<TenantProfile>> getTenants();
+  Future<Map<int, TenantProfile>> getTenants();
 
   Future<List<TenantCuisine>> getTenantCuisines();
   

@@ -75,7 +75,7 @@ class AppRouter {
             HomeShell(navigationShell: navigationShell),
         branches: [
           _branch(AppRoutes.landing, const LandingPage()),
-          _branch(AppRoutes.catalog, const CatalogPage()),
+          _branch(AppRoutes.catalog, CatalogPage(readToken: readToken)),
           _branch(AppRoutes.orders, const OrdersPage()),
           StatefulShellBranch(
             routes: [

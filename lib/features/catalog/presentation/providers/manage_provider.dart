@@ -9,6 +9,7 @@ class CatalogManageProvider extends ChangeNotifier {
     required this.createMenuCategory,
     required this.updateMenuCategory,
     required this.deleteMenuItem,
+    required this.deleteMenuCategory,
   });
 
   // Use cases
@@ -17,6 +18,7 @@ class CatalogManageProvider extends ChangeNotifier {
   final CreateMenuCategory createMenuCategory;
   final UpdateMenuCategory updateMenuCategory;
   final DeleteMenuItem deleteMenuItem;
+  final DeleteMenuCategory deleteMenuCategory;
 
   // Loading states
   bool _isCreatingMenuItem = false;
@@ -24,6 +26,7 @@ class CatalogManageProvider extends ChangeNotifier {
   bool _isCreatingMenuCategory = false;
   bool _isUpdatingMenuCategory = false;
   bool _isDeletingMenuItem = false;
+  bool _isDeletingMenuCategory = false;
 
   // Error message
   String? _errorMessage;
@@ -34,6 +37,7 @@ class CatalogManageProvider extends ChangeNotifier {
   bool get isCreatingMenuCategory => _isCreatingMenuCategory;
   bool get isUpdatingMenuCategory => _isUpdatingMenuCategory;
   bool get isDeletingMenuItem => _isDeletingMenuItem;
+  bool get isDeletingMenuCategory => _isDeletingMenuCategory;
 
   String? get errorMessage => _errorMessage;
 
@@ -180,6 +184,29 @@ class CatalogManageProvider extends ChangeNotifier {
       rethrow;
     } finally {
       _isDeletingMenuItem = false;
+      notifyListeners();
+    }
+  }
+
+  // Delete menu category
+  Future<void> deleteMenuCategoryData({
+    required int menuCategoryId,
+    required String token,
+  }) async {
+    _isDeletingMenuCategory = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await deleteMenuCategory.call(
+        menuCategoryId: menuCategoryId,
+        token: token,
+      );
+    } catch (e) {
+      _errorMessage = e.toString();
+      rethrow;
+    } finally {
+      _isDeletingMenuCategory = false;
       notifyListeners();
     }
   }

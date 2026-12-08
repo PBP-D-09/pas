@@ -2,10 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/fetch_provider.dart';
-import '../widgets/catalog_widgets.dart';
+import '../widgets/catalog_card.dart';
+import 'tenant_page.dart';
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key});
+  const CatalogPage({
+    super.key,
+    this.readToken,
+    });
+
+  final Future<String?> Function()? readToken;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -115,6 +121,7 @@ class _CatalogPageState extends State<CatalogPage> {
                 ],
               );
             }
+            final tenants = provider.tenants.entries.toList();
 
             return GridView.builder(
               padding: const EdgeInsets.all(16),
@@ -126,14 +133,26 @@ class _CatalogPageState extends State<CatalogPage> {
                 mainAxisSpacing: 12,
                 childAspectRatio: 0.85,
               ),
-              itemCount: provider.tenants.length,
+              itemCount: tenants.length,
               itemBuilder: (context, index) {
-                final tenant = provider.tenants[index];
+                final entry = tenants[index];
+
+                final tenantId = entry.key;
+                final tenant = entry.value;
 
                 return TenantCard(
                   tenant: tenant,
                   onTap: () {
-                    // Navigate to the selected tenant's menu page.
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TenantPage(
+                          tenant: tenant,
+                          tenantId: tenantId,
+                          readToken: widget.readToken,
+                        ),
+                      ),
+                    );
                   },
                 );
               },

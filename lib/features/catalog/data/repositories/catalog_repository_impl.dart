@@ -13,12 +13,16 @@ class CatalogRepositoryImpl implements CatalogRepository {
   final AccountModel model;
 
   @override
-  Future<List<TenantProfile>> getTenants() async {
+  Future<Map<int, TenantProfile>> getTenants() async {
     final response = await remoteDataSource.getTenants();
 
-    return (response as List<dynamic>)
-    .cast<Map<String, dynamic>>()
-    .map(model.tenant).toList();
+	final data = (response as List<dynamic>)
+      .cast<Map<String, dynamic>>();
+
+  	return {
+      for (final json in data)
+      json['id'] as int: model.tenant(json),
+  	};
   }
 
   @override
