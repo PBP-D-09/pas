@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../accounts/domain/entities/account.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/usecases/get_catalog.dart';
@@ -53,8 +54,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   // Getters
   Map<int, TenantProfile> get tenants => _tenants;
   List<TenantCuisine> get tenantCuisines => _tenantCuisines;
-  List<AllergenIngredient> get allergenIngredients =>
-      _allergenIngredients;
+  List<AllergenIngredient> get allergenIngredients => _allergenIngredients;
   List<MenuItem> get menuItems => _menuItems;
   MenuItem? get selectedMenuItem => _selectedMenuItem;
   List<MenuCategory> get menuCategories => _menuCategories;
@@ -62,8 +62,7 @@ class CatalogFetchProvider extends ChangeNotifier {
 
   bool get isLoadingTenants => _isLoadingTenants;
   bool get isLoadingTenantCuisines => _isLoadingTenantCuisines;
-  bool get isLoadingAllergenIngredients =>
-      _isLoadingAllergenIngredients;
+  bool get isLoadingAllergenIngredients => _isLoadingAllergenIngredients;
   bool get isLoadingMenuItems => _isLoadingMenuItems;
   bool get isLoadingMenuItem => _isLoadingMenuItem;
   bool get isLoadingMenuCategories => _isLoadingMenuCategories;
@@ -76,7 +75,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   String? get menuItemError => _menuItemError;
   String? get menuCategoriesError => _menuCategoriesError;
   String? get menuCategoryError => _menuCategoryError;
-  
+
   // Fetch tenant
   Future<void> fetchTenants() async {
     _isLoadingTenants = true;
@@ -92,7 +91,7 @@ class CatalogFetchProvider extends ChangeNotifier {
       _isLoadingTenants = false;
       notifyListeners();
     }
-  }  
+  }
 
   // Fetch tenant cuisines
   Future<void> fetchTenantCuisines() async {
@@ -152,8 +151,7 @@ class CatalogFetchProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _selectedMenuItem =
-          await getMenuItem.call(tenantId, menuItemId);
+      _selectedMenuItem = await getMenuItem.call(tenantId, menuItemId);
     } catch (e) {
       _menuItemError = e.toString();
       rethrow;
@@ -181,17 +179,13 @@ class CatalogFetchProvider extends ChangeNotifier {
   }
 
   // Fetch one menu category
-  Future<void> fetchMenuCategory(
-    int tenantId,
-    int categoryId,
-  ) async {
+  Future<void> fetchMenuCategory(int tenantId, int categoryId) async {
     _isLoadingMenuCategory = true;
     _menuCategoryError = null;
     notifyListeners();
 
     try {
-      _selectedMenuCategory =
-          await getMenuCategory.call(tenantId, categoryId);
+      _selectedMenuCategory = await getMenuCategory.call(tenantId, categoryId);
     } catch (e) {
       _menuCategoryError = e.toString();
       rethrow;

@@ -5,17 +5,17 @@ abstract interface class CatalogRepository {
   Future<Map<int, TenantProfile>> getTenants();
 
   Future<List<TenantCuisine>> getTenantCuisines();
-  
+
   Future<List<AllergenIngredient>> getAllergenIngredients();
-  
+
   Future<List<MenuItem>> getMenuItems(int tenantId);
-  
+
   Future<MenuItem> getMenuItem(int tenantId, String menuItemId);
-  
+
   Future<List<MenuCategory>> getMenuCategories(int tenantId);
-  
+
   Future<MenuCategory> getMenuCategory(int tenantId, int menuCategoryId);
-  
+
   Future<MenuItem> createMenuItem({
     required int tenantId,
     required String name,
@@ -24,7 +24,7 @@ abstract interface class CatalogRepository {
     required bool vegetarian,
     required int? category,
     required String? allergenInfo,
-    required String token
+    required String token,
   });
 
   Future<MenuCategory> createMenuCategory({
@@ -33,7 +33,6 @@ abstract interface class CatalogRepository {
     required String token,
   });
 
-  
   Future<MenuItem> updateMenuItem({
     required String menuItemId,
     required int tenantId,
@@ -43,7 +42,7 @@ abstract interface class CatalogRepository {
     required bool vegetarian,
     required int? category,
     required String? allergenInfo,
-    required String token
+    required String token,
   });
 
   Future<MenuCategory> updateMenuCategory({
@@ -52,12 +51,12 @@ abstract interface class CatalogRepository {
     required String name,
     required String token,
   });
-  
+
   Future<void> deleteMenuItem({
     required String menuItemId,
     required String token,
   });
-  
+
   Future<void> deleteMenuCategory({
     required int menuCategoryId,
     required String token,

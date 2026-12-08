@@ -95,9 +95,7 @@ class _TenantManagePageState extends State<TenantManagePage>
     }
   }
 
-  Future<void> _openCategoryForm({
-    MenuCategory? category,
-  }) async {
+  Future<void> _openCategoryForm({MenuCategory? category}) async {
     final saved = await showBlurredForm<bool>(
       context: context,
       child: MenuCategoryForm(
@@ -106,10 +104,7 @@ class _TenantManagePageState extends State<TenantManagePage>
           if (category == null) {
             await widget.onCreateCategory(name);
           } else {
-            await widget.onUpdateCategory(
-              categoryId: category.id,
-              name: name,
-            );
+            await widget.onUpdateCategory(categoryId: category.id, name: name);
           }
         },
       ),
@@ -120,19 +115,14 @@ class _TenantManagePageState extends State<TenantManagePage>
     }
   }
 
-  Future<void> _openMenuItemForm({
-    MenuItem? item,
-  }) async {
-    final categories = context
-        .read<CatalogFetchProvider>()
-        .menuCategories;
+  Future<void> _openMenuItemForm({MenuItem? item}) async {
+    final categories = context.read<CatalogFetchProvider>().menuCategories;
 
     final saved = await showBlurredForm<bool>(
       context: context,
       child: MenuItemForm(
         categories: {
-          for (final category in categories)
-            category.id: category.name,
+          for (final category in categories) category.id: category.name,
         },
         initialName: item?.name,
         initialDescription: item?.description,
@@ -140,35 +130,36 @@ class _TenantManagePageState extends State<TenantManagePage>
         initialCategoryId: item?.category,
         initialVegetarian: item?.vegetarian ?? false,
         initialAllergenInfo: item?.allergenInfo,
-        onSubmit: ({
-          required name,
-          required description,
-          required price,
-          required vegetarian,
-          category,
-          allergenInfo,
-        }) async {
-          if (item == null) {
-            await widget.onCreateMenuItem(
-              name: name,
-              description: description,
-              price: price,
-              vegetarian: vegetarian,
-              category: category,
-              allergenInfo: allergenInfo,
-            );
-          } else {
-            await widget.onUpdateMenuItem(
-              menuItemId: item.id,
-              name: name,
-              description: description,
-              price: price,
-              vegetarian: vegetarian,
-              category: category,
-              allergenInfo: allergenInfo,
-            );
-          }
-        },
+        onSubmit:
+            ({
+              required name,
+              required description,
+              required price,
+              required vegetarian,
+              category,
+              allergenInfo,
+            }) async {
+              if (item == null) {
+                await widget.onCreateMenuItem(
+                  name: name,
+                  description: description,
+                  price: price,
+                  vegetarian: vegetarian,
+                  category: category,
+                  allergenInfo: allergenInfo,
+                );
+              } else {
+                await widget.onUpdateMenuItem(
+                  menuItemId: item.id,
+                  name: name,
+                  description: description,
+                  price: price,
+                  vegetarian: vegetarian,
+                  category: category,
+                  allergenInfo: allergenInfo,
+                );
+              }
+            },
       ),
     );
 
@@ -222,17 +213,14 @@ class _TenantManagePageState extends State<TenantManagePage>
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$type deleted successfully.')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$type deleted successfully.')));
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to delete $type: $error'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to delete $type: $error')));
     }
   }
 
@@ -248,23 +236,14 @@ class _TenantManagePageState extends State<TenantManagePage>
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(
-              icon: Icon(Icons.category_outlined),
-              text: 'Categories',
-            ),
-            Tab(
-              icon: Icon(Icons.restaurant_menu),
-              text: 'Menu Items',
-            ),
+            Tab(icon: Icon(Icons.category_outlined), text: 'Categories'),
+            Tab(icon: Icon(Icons.restaurant_menu), text: 'Menu Items'),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          _buildCategoriesTab(),
-          _buildMenuItemsTab(),
-        ],
+        children: [_buildCategoriesTab(), _buildMenuItemsTab()],
       ),
     );
   }
@@ -276,17 +255,11 @@ class _TenantManagePageState extends State<TenantManagePage>
         final categories = provider.menuCategories;
 
         if (provider.isLoadingMenuCategories && categories.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
-        if (provider.menuCategoriesError != null &&
-            categories.isEmpty) {
-          return _buildError(
-            provider.menuCategoriesError!,
-            _loadMenu,
-          );
+        if (provider.menuCategoriesError != null && categories.isEmpty) {
+          return _buildError(provider.menuCategoriesError!, _loadMenu);
         }
 
         return RefreshIndicator(
@@ -306,8 +279,7 @@ class _TenantManagePageState extends State<TenantManagePage>
                 _buildEmptyState(
                   icon: Icons.category_outlined,
                   title: 'No categories yet',
-                  description:
-                      'Create a category to organize your menu items.',
+                  description: 'Create a category to organize your menu items.',
                   buttonLabel: 'Create your first category',
                   onPressed: () => _openCategoryForm(),
                 )
@@ -358,12 +330,8 @@ class _TenantManagePageState extends State<TenantManagePage>
                   children: [
                     Text(
                       category.name,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -376,9 +344,7 @@ class _TenantManagePageState extends State<TenantManagePage>
 
               IconButton(
                 tooltip: 'Edit category',
-                onPressed: () => _openCategoryForm(
-                  category: category,
-                ),
+                onPressed: () => _openCategoryForm(category: category),
                 icon: const Icon(Icons.edit_outlined),
                 color: colorScheme.primary,
               ),
@@ -408,16 +374,11 @@ class _TenantManagePageState extends State<TenantManagePage>
         final menuItems = provider.menuItems;
 
         if (provider.isLoadingMenuItems && menuItems.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (provider.menuItemsError != null && menuItems.isEmpty) {
-          return _buildError(
-            provider.menuItemsError!,
-            _loadMenu,
-          );
+          return _buildError(provider.menuItemsError!, _loadMenu);
         }
 
         return RefreshIndicator(
@@ -428,8 +389,7 @@ class _TenantManagePageState extends State<TenantManagePage>
             children: [
               _buildSectionHeading(
                 title: 'Menu Items',
-                description:
-                    'View and manage the dishes in your restaurant.',
+                description: 'View and manage the dishes in your restaurant.',
                 buttonLabel: 'New Item',
                 onPressed: () => _openMenuItemForm(),
               ),
@@ -440,32 +400,27 @@ class _TenantManagePageState extends State<TenantManagePage>
                 _buildEmptyState(
                   icon: Icons.restaurant_menu,
                   title: 'No menu items yet',
-                  description:
-                      'Add your first item to your restaurant menu.',
+                  description: 'Add your first item to your restaurant menu.',
                   buttonLabel: 'Add your first item',
                   onPressed: () => _openMenuItemForm(),
                 )
               else
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final crossAxisCount =
-                        constraints.maxWidth >= 700 ? 2 : 1;
+                    final crossAxisCount = constraints.maxWidth >= 700 ? 2 : 1;
 
                     return GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: menuItems.length,
-                      gridDelegate:
-                          SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: crossAxisCount,
                         crossAxisSpacing: 16,
                         mainAxisSpacing: 16,
                         mainAxisExtent: 390,
                       ),
                       itemBuilder: (context, index) {
-                        return _buildMenuItemCard(
-                          menuItems[index],
-                        );
+                        return _buildMenuItemCard(menuItems[index]);
                       },
                     );
                   },
@@ -501,8 +456,7 @@ class _TenantManagePageState extends State<TenantManagePage>
                     ? Image.network(
                         item.photo.toString(),
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            _buildNoImage(),
+                        errorBuilder: (_, _, _) => _buildNoImage(),
                       )
                     : _buildNoImage(),
               ),
@@ -547,20 +501,14 @@ class _TenantManagePageState extends State<TenantManagePage>
                             item.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                         ),
 
-                        if (item.vegetarian)
-                          const SizedBox(width: 8),
+                        if (item.vegetarian) const SizedBox(width: 8),
 
-                        if (item.vegetarian)
-                          _vegetarianBadge(),
+                        if (item.vegetarian) _vegetarianBadge(),
                       ],
                     ),
 
@@ -580,9 +528,7 @@ class _TenantManagePageState extends State<TenantManagePage>
                         Expanded(
                           child: Text(
                             'Rp ${item.price}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: colorScheme.primary,
                                   fontWeight: FontWeight.bold,
@@ -625,10 +571,7 @@ class _TenantManagePageState extends State<TenantManagePage>
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: colorScheme.tertiaryContainer,
         borderRadius: BorderRadius.circular(20),
@@ -636,9 +579,9 @@ class _TenantManagePageState extends State<TenantManagePage>
       child: Text(
         'Vegetarian',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: colorScheme.onTertiaryContainer,
-              fontWeight: FontWeight.w600,
-            ),
+          color: colorScheme.onTertiaryContainer,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -652,11 +595,7 @@ class _TenantManagePageState extends State<TenantManagePage>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.restaurant,
-            size: 40,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          Icon(Icons.restaurant, size: 40, color: colorScheme.onSurfaceVariant),
           const SizedBox(height: 8),
           Text(
             'No photo available',
@@ -679,17 +618,13 @@ class _TenantManagePageState extends State<TenantManagePage>
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 6),
 
-        Text(
-          description,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        Text(description, style: Theme.of(context).textTheme.bodyMedium),
 
         const SizedBox(height: 16),
 
@@ -719,25 +654,18 @@ class _TenantManagePageState extends State<TenantManagePage>
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
-          Icon(
-            icon,
-            size: 48,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          Icon(icon, size: 48, color: colorScheme.onSurfaceVariant),
 
           const SizedBox(height: 16),
 
           Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 8),
@@ -769,21 +697,11 @@ class _TenantManagePageState extends State<TenantManagePage>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 48,
-              color: colorScheme.error,
-            ),
+            Icon(Icons.error_outline, size: 48, color: colorScheme.error),
             const SizedBox(height: 12),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: onRetry,
-              child: const Text('Retry'),
-            ),
+            FilledButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       ),

@@ -23,14 +23,15 @@ class CatalogDependencies {
   const CatalogDependencies._();
 
   static CatalogProviderSet create(HttpApiClient httpClient) {
-    final repository = CatalogRepositoryImpl(CatalogRemoteDataSource(httpClient));
+    final repository = CatalogRepositoryImpl(
+      CatalogRemoteDataSource(httpClient),
+    );
 
     return CatalogProviderSet(
       fetchProvider: CatalogFetchProvider(
         getTenants: GetTenants(repository),
         getTenantCuisines: GetTenantCuisines(repository),
-        getAllergenIngredients:
-            GetAllergenIngredients(repository),
+        getAllergenIngredients: GetAllergenIngredients(repository),
         getMenuItems: GetMenuItems(repository),
         getMenuItem: GetMenuItem(repository),
         getMenuCategories: GetMenuCategories(repository),

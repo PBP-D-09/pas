@@ -20,11 +20,7 @@ import 'features/catalog/presentation/providers/fetch_provider.dart';
 import 'features/catalog/presentation/providers/manage_provider.dart';
 
 class SustainaBowlApp extends StatefulWidget {
-  const SustainaBowlApp({
-    super.key,
-    this.accountsRepository,
-    this.httpClient,
-  });
+  const SustainaBowlApp({super.key, this.accountsRepository, this.httpClient});
 
   final AccountsRepository? accountsRepository;
   final HttpApiClient? httpClient;
@@ -65,8 +61,7 @@ class _SustainaBowlAppState extends State<SustainaBowlApp> {
     );
 
     // Catalog
-    final catalogProviders =
-        CatalogDependencies.create(_httpClient);
+    final catalogProviders = CatalogDependencies.create(_httpClient);
 
     _catalogFetch = catalogProviders.fetchProvider;
     _catalogManage = catalogProviders.manageProvider;

@@ -4,11 +4,7 @@ import 'package:sustainabowl_mobile/features/accounts/domain/entities/account.da
 import '../../domain/entities/catalog.dart';
 
 class MenuItemCard extends StatelessWidget {
-  const MenuItemCard({
-    super.key,
-    required this.menuItem,
-    this.onTap,
-  });
+  const MenuItemCard({super.key, required this.menuItem, this.onTap});
 
   final MenuItem menuItem;
   final VoidCallback? onTap;
@@ -24,14 +20,12 @@ class MenuItemCard extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 16 / 9,
-              child: menuItem.photo != null &&
-                      menuItem.photo!.isNotEmpty
+              child: menuItem.photo != null && menuItem.photo!.isNotEmpty
                   ? Image.network(
                       menuItem.photo!,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) =>
-                          const _ImagePlaceholder(),
+                      errorBuilder: (_, _, _) => const _ImagePlaceholder(),
                     )
                   : const _ImagePlaceholder(),
             ),
@@ -49,9 +43,7 @@ class MenuItemCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     'Rp ${menuItem.price}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
+                    style: Theme.of(context).textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -65,11 +57,7 @@ class MenuItemCard extends StatelessWidget {
 }
 
 class TenantCard extends StatelessWidget {
-  const TenantCard({
-    super.key,
-    required this.tenant,
-    this.onTap,
-  });
+  const TenantCard({super.key, required this.tenant, this.onTap});
 
   final TenantProfile tenant;
   final VoidCallback? onTap;
@@ -104,9 +92,7 @@ class TenantCard extends StatelessWidget {
                     tenant.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
+                    style: Theme.of(context).textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 6),
@@ -135,11 +121,7 @@ class _ImagePlaceholder extends StatelessWidget {
     return Container(
       color: Colors.grey.shade200,
       child: const Center(
-        child: Icon(
-          Icons.restaurant,
-          size: 40,
-          color: Colors.grey,
-        ),
+        child: Icon(Icons.restaurant, size: 40, color: Colors.grey),
       ),
     );
   }
@@ -153,11 +135,7 @@ class _TenantImagePlaceholder extends StatelessWidget {
     return Container(
       color: Colors.grey.shade200,
       child: const Center(
-        child: Icon(
-          Icons.store,
-          size: 40,
-          color: Colors.grey,
-        ),
+        child: Icon(Icons.store, size: 40, color: Colors.grey),
       ),
     );
   }

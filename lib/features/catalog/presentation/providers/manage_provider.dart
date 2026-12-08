@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/entities/catalog.dart';
 import '../../domain/usecases/manage_catalog.dart';
 
@@ -175,10 +176,7 @@ class CatalogManageProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await deleteMenuItem.call(
-        menuItemId: menuItemId,
-        token: token,
-      );
+      await deleteMenuItem.call(menuItemId: menuItemId, token: token);
     } catch (e) {
       _errorMessage = e.toString();
       rethrow;
