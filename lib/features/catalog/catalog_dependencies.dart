@@ -42,6 +42,7 @@ class CatalogDependencies {
         createMenuCategory: CreateMenuCategory(repository),
         updateMenuCategory: UpdateMenuCategory(repository),
         deleteMenuItem: DeleteMenuItem(repository),
+        deleteMenuCategory: DeleteMenuCategory(repository),
       ),
     );
   }
