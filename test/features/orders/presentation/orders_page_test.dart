@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:sustainabowl_mobile/core/routing/app_routes.dart';
 import 'package:sustainabowl_mobile/core/theme/app_theme.dart';
 import 'package:sustainabowl_mobile/features/accounts/domain/entities/account.dart';
 import 'package:sustainabowl_mobile/features/accounts/domain/repositories/accounts_repository.dart';
@@ -132,5 +134,79 @@ void main() {
     expect(find.text('Your cart'), findsOneWidget);
     expect(find.text(repository.cart.items.first.name), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Checkout'), findsOneWidget);
+  });
+
+  testWidgets('reloads the cart when it is opened', (tester) async {
+    // Keranjang masih kosong saat tab Orders pertama kali dibuka...
+    final repository = FakeOrdersRepository(cart: emptyCart);
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+
+    // ...lalu item ditambahkan dari tab lain (mis. dialog Add to cart di
+    // Catalog) sementara tab Orders tetap hidup.
+    repository.cart = fixtureCart();
+    await tester.tap(find.byTooltip('Your cart'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your cart is empty'), findsNothing);
+    expect(find.text(repository.cart.items.first.name), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Checkout'), findsOneWidget);
+  });
+
+  testWidgets('refreshes the cart badge when the Orders tab is opened again', (
+    tester,
+  ) async {
+    final repository = FakeOrdersRepository(cart: emptyCart);
+    late StatefulNavigationShell shell;
+    // Kerangka tab seperti HomeShell: tab tetap hidup di IndexedStack.
+    final router = GoRouter(
+      initialLocation: AppRoutes.orders,
+      routes: [
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, navigationShell) {
+            shell = navigationShell;
+            return navigationShell;
+          },
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.orders,
+                  builder: (_, _) => OrdersPage(repository: repository),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.catalog,
+                  builder: (_, _) => const Placeholder(),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: _session(AccountRole.customer),
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final badge = find.text('${fixtureCart().totalItems}');
+    expect(badge, findsNothing);
+
+    // Pindah ke tab lain, lalu item ditambahkan di sana (mis. dialog Add to
+    // cart di Catalog).
+    shell.goBranch(1);
+    await tester.pumpAndSettle();
+    repository.cart = fixtureCart();
+
+    shell.goBranch(0);
+    await tester.pumpAndSettle();
+    expect(badge, findsOneWidget);
   });
 }
