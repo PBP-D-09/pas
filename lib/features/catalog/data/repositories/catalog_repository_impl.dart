@@ -1,12 +1,25 @@
+import '../../../accounts/domain/entities/account.dart';
+import '../../../accounts/data/models/account_model.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/catalog_remote_data_source.dart';
 import '../models/catalog_model.dart';
 
 class CatalogRepositoryImpl implements CatalogRepository {
-  const CatalogRepositoryImpl(this.remoteDataSource);
+  CatalogRepositoryImpl(this.remoteDataSource)
+      : model = AccountModel(remoteDataSource.apiClient.resolve('/'));
 
   final CatalogRemoteDataSource remoteDataSource;
+  final AccountModel model;
+
+  @override
+  Future<List<TenantProfile>> getTenants() async {
+    final response = await remoteDataSource.getTenants();
+
+    return (response as List<dynamic>)
+    .cast<Map<String, dynamic>>()
+    .map(model.tenant).toList();
+  }
 
   @override
   Future<List<TenantCuisine>> getTenantCuisines() async {
