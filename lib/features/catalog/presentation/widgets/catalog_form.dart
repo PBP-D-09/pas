@@ -77,8 +77,6 @@ class _MenuCategoryFormState extends State<MenuCategoryForm> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return _FormContainer(
       title: widget.initialName == null ? 'Create Category' : 'Edit Category',
       subtitle: 'Organize your menu items into categories.',
@@ -282,7 +280,7 @@ class _MenuItemFormDialogState extends State<MenuItemForm> {
             const SizedBox(height: 14),
 
             DropdownButtonFormField<int>(
-              value: _categoryId,
+              initialValue: _categoryId,
               decoration: const InputDecoration(
                 labelText: 'Category',
                 prefixIcon: Icon(Icons.category_outlined),
