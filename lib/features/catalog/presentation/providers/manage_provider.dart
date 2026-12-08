@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/entities/catalog.dart';
 import '../../domain/usecases/manage_catalog.dart';
