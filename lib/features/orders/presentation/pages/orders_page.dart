@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -63,19 +65,69 @@ class OrdersPage extends StatelessWidget {
   }
 }
 
-class _OrdersView extends StatelessWidget {
+class _OrdersView extends StatefulWidget {
   const _OrdersView({required this.repository});
 
   final OrdersRepository repository;
 
+  @override
+  State<_OrdersView> createState() => _OrdersViewState();
+}
+
+class _OrdersViewState extends State<_OrdersView> {
+  GoRouter? _router;
+  bool _wasOnOrdersTab = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.maybeOf(context);
+    if (router == _router) return;
+    _router?.routerDelegate.removeListener(_onRouteChanged);
+    _router = router;
+    if (router != null) {
+      _wasOnOrdersTab = _isOnOrdersTab(router);
+      router.routerDelegate.addListener(_onRouteChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_onRouteChanged);
+    super.dispose();
+  }
+
+  static bool _isOnOrdersTab(GoRouter router) {
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    return path == AppRoutes.orders || path.startsWith('${AppRoutes.orders}/');
+  }
+
+  /// Tab ini tetap hidup di IndexedStack saat pengguna pindah tab, sementara
+  /// item bisa ditambahkan dari tab lain (mis. dialog Add to cart di Catalog).
+  /// Muat ulang keranjang setiap kali tab Orders dibuka lagi agar badge-nya
+  /// tidak basi.
+  void _onRouteChanged() {
+    final router = _router;
+    if (!mounted || router == null) return;
+    final onOrdersTab = _isOnOrdersTab(router);
+    if (onOrdersTab && !_wasOnOrdersTab) {
+      unawaited(context.read<CartProvider>().load());
+    }
+    _wasOnOrdersTab = onOrdersTab;
+  }
+
   Future<void> _openCart(BuildContext context) async {
     final orders = context.read<OrdersProvider>();
     final cart = context.read<CartProvider>();
+    // Tab ini tetap hidup di IndexedStack, sementara item bisa ditambahkan dari
+    // tab lain (mis. dialog Add to cart di Catalog). Muat ulang setiap kali
+    // keranjang dibuka agar isinya tidak basi.
+    unawaited(cart.load());
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ChangeNotifierProvider<CartProvider>.value(
           value: cart,
-          child: CartPage(repository: repository),
+          child: CartPage(repository: widget.repository),
         ),
       ),
     );

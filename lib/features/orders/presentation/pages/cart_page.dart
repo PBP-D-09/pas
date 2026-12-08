@@ -56,7 +56,9 @@ class CartPage extends StatelessWidget {
       return const OrdersLoginRequiredState();
     }
     final cart = provider.cart;
-    if (provider.isLoading && cart == null) {
+    // Selama memuat ulang, jangan tampilkan "keranjang kosong" dari data lama:
+    // bisa saja item baru saja ditambahkan dari tab lain.
+    if (provider.isLoading && (cart == null || cart.isEmpty)) {
       return const OrdersLoadingState(message: 'Loading your cart...');
     }
     if (cart == null) {
