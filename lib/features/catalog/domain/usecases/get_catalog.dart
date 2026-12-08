@@ -1,5 +1,16 @@
+import 'package:sustainabowl_mobile/features/accounts/domain/entities/account.dart';
+
 import '../entities/catalog.dart';
 import '../repositories/catalog_repository.dart';
+
+class GetTenants {
+  const GetTenants(this.repository);
+
+  final CatalogRepository repository;
+
+  Future<List<TenantProfile>> call() =>
+    repository.getTenants();
+}
 
 class GetTenantCuisines {
   const GetTenantCuisines(this.repository);
