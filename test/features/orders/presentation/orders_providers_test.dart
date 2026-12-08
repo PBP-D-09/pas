@@ -8,27 +8,21 @@ import 'package:sustainabowl_mobile/features/orders/presentation/providers/order
 
 import '../fakes.dart';
 
-bool _loggedIn() => true;
-bool _loggedOut() => false;
-
 void main() {
   group('CartProvider', () {
-    test(
-      'asks for login without calling the API when there is no token',
-      () async {
-        final repository = FakeOrdersRepository();
-        final provider = CartProvider(repository, hasToken: _loggedOut);
+    test('asks for login when the session is missing or expired', () async {
+      final provider = CartProvider(FakeOrdersRepository(error: unauthorized));
 
-        await provider.load();
+      await provider.load();
 
-        expect(provider.needsLogin, isTrue);
-        expect(repository.calls, isEmpty);
-      },
-    );
+      expect(provider.needsLogin, isTrue);
+      expect(provider.cart, isNull);
+      expect(provider.errorMessage, isNull);
+    });
 
     test('loads the cart and changes quantities', () async {
       final repository = FakeOrdersRepository();
-      final provider = CartProvider(repository, hasToken: _loggedIn);
+      final provider = CartProvider(repository);
       await provider.load();
       final item = provider.cart!.items.first;
 
@@ -46,7 +40,7 @@ void main() {
     test('decrease stops at one, like the web stepper', () async {
       final repository = FakeOrdersRepository();
       await repository.updateCartItem(repository.cart.items.first.id, 2);
-      final provider = CartProvider(repository, hasToken: _loggedIn);
+      final provider = CartProvider(repository);
       await provider.load();
 
       await provider.decrease(provider.cart!.items.first);
@@ -59,7 +53,7 @@ void main() {
 
     test('switches to the login state on 401', () async {
       final repository = FakeOrdersRepository(error: unauthorized);
-      final provider = CartProvider(repository, hasToken: _loggedIn);
+      final provider = CartProvider(repository);
 
       await provider.load();
 
@@ -72,10 +66,7 @@ void main() {
     test(
       'preselects the default address and first available packaging',
       () async {
-        final provider = CheckoutProvider(
-          FakeOrdersRepository(),
-          hasToken: _loggedIn,
-        );
+        final provider = CheckoutProvider(FakeOrdersRepository());
 
         await provider.load();
         final summary = provider.summary!;
@@ -111,7 +102,7 @@ void main() {
             ),
         ],
       );
-      final provider = CheckoutProvider(repository, hasToken: _loggedIn);
+      final provider = CheckoutProvider(repository);
 
       await provider.load();
       provider.selectPackaging(provider.summary!.packagingOptions.first);
@@ -121,7 +112,7 @@ void main() {
 
     test('places the order with trimmed notes', () async {
       final repository = FakeOrdersRepository();
-      final provider = CheckoutProvider(repository, hasToken: _loggedIn);
+      final provider = CheckoutProvider(repository);
       await provider.load();
       provider.selectPackaging(provider.summary!.packagingOptions.last);
 
@@ -140,7 +131,7 @@ void main() {
           'Reusable containers are sold out at Laut Biru today.',
           statusCode: 400,
         );
-      final provider = CheckoutProvider(repository, hasToken: _loggedIn);
+      final provider = CheckoutProvider(repository);
       await provider.load();
 
       final order = await provider.placeOrder('');
@@ -154,7 +145,7 @@ void main() {
   group('OrdersProvider', () {
     test('passes the selected filters to the repository', () async {
       final repository = FakeOrdersRepository();
-      final provider = OrdersProvider(repository, hasToken: _loggedIn);
+      final provider = OrdersProvider(repository);
       await provider.load();
 
       await provider.setStatus(OrderStatus.delivered);
@@ -168,7 +159,7 @@ void main() {
       'cancel reloads the history and returns the cancelled order',
       () async {
         final repository = FakeOrdersRepository();
-        final provider = OrdersProvider(repository, hasToken: _loggedIn);
+        final provider = OrdersProvider(repository);
         await provider.load();
         final pending = provider.history!.orders.firstWhere((o) => o.canCancel);
 
@@ -181,10 +172,7 @@ void main() {
     );
 
     test('updateNote replaces the order in place', () async {
-      final provider = OrdersProvider(
-        FakeOrdersRepository(),
-        hasToken: _loggedIn,
-      );
+      final provider = OrdersProvider(FakeOrdersRepository());
       await provider.load();
       final pending = provider.history!.orders.firstWhere((o) => o.canEditNote);
 
@@ -198,7 +186,7 @@ void main() {
 
     test('rethrows action errors so the page can show them', () async {
       final repository = FakeOrdersRepository();
-      final provider = OrdersProvider(repository, hasToken: _loggedIn);
+      final provider = OrdersProvider(repository);
       await provider.load();
       final order = provider.history!.orders.first;
       repository.error = const AppFailure('Nope', statusCode: 400);

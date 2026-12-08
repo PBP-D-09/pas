@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../reviews/presentation/pages/reviews_page.dart';
-import '../../data/repositories/orders_repository_impl.dart';
+import '../../../../core/routing/app_routes.dart';
+import '../../../accounts/domain/entities/account.dart';
+import '../../../accounts/presentation/providers/accounts_provider.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/repositories/orders_repository.dart';
 import '../providers/cart_provider.dart';
@@ -14,44 +16,57 @@ import '../widgets/orders_widgets.dart';
 import 'cart_page.dart';
 
 /// Tab Orders: riwayat pesanan (My orders) dengan akses ke keranjang.
-class OrdersPage extends StatefulWidget {
-  const OrdersPage({super.key, this.repository, this.hasToken});
+///
+/// Hanya untuk pelanggan yang login. Status login dibaca dari
+/// [AccountsProvider], dan token sesi dikirim oleh repository dari `app.dart`.
+class OrdersPage extends StatelessWidget {
+  const OrdersPage({super.key, this.repository});
 
-  /// Diisi saat tes; default memakai API Django.
+  /// Diisi saat tes; default memakai `Provider<OrdersRepository>` dari app.
   final OrdersRepository? repository;
-  final TokenCheck? hasToken;
-
-  @override
-  State<OrdersPage> createState() => _OrdersPageState();
-}
-
-class _OrdersPageState extends State<OrdersPage> {
-  late final OrdersRepository _repository =
-      widget.repository ?? createOrdersRepository();
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) =>
-              OrdersProvider(_repository, hasToken: widget.hasToken)..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) =>
-              CartProvider(_repository, hasToken: widget.hasToken)..load(),
-        ),
-      ],
-      child: _OrdersView(repository: _repository, hasToken: widget.hasToken),
+    final restoring = context.select<AccountsProvider?, bool>(
+      (accounts) => accounts?.restoring ?? false,
+    );
+    final account = context.select<AccountsProvider?, Account?>(
+      (accounts) => accounts?.restoring == false ? accounts?.account : null,
+    );
+    final Widget body;
+    if (restoring) {
+      body = const OrdersLoadingState(message: 'Checking your session...');
+    } else if (account == null) {
+      body = const OrdersLoginRequiredState();
+    } else if (account.role != AccountRole.customer) {
+      body = const OrdersCustomerOnlyState();
+    } else {
+      final repository = this.repository ?? context.read<OrdersRepository>();
+      return MultiProvider(
+        // Buat ulang provider saat ganti akun agar data akun lama tidak tampil.
+        key: ValueKey(account.id),
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => OrdersProvider(repository)..load(),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => CartProvider(repository)..load(),
+          ),
+        ],
+        child: _OrdersView(repository: repository),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('My orders')),
+      body: body,
     );
   }
 }
 
 class _OrdersView extends StatelessWidget {
-  const _OrdersView({required this.repository, required this.hasToken});
+  const _OrdersView({required this.repository});
 
   final OrdersRepository repository;
-  final TokenCheck? hasToken;
 
   Future<void> _openCart(BuildContext context) async {
     final orders = context.read<OrdersProvider>();
@@ -60,7 +75,7 @@ class _OrdersView extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => ChangeNotifierProvider<CartProvider>.value(
           value: cart,
-          child: CartPage(repository: repository, hasToken: hasToken),
+          child: CartPage(repository: repository),
         ),
       ),
     );
@@ -97,7 +112,7 @@ class _OrdersView extends StatelessWidget {
       body: Consumer<OrdersProvider>(
         builder: (context, provider, _) {
           if (provider.needsLogin) {
-            return OrdersLoginRequiredState(onRetry: () => _reloadAll(context));
+            return const OrdersLoginRequiredState();
           }
           if (provider.isLoading && provider.history == null) {
             return const OrdersLoadingState(message: 'Loading your orders...');
@@ -248,11 +263,13 @@ class _OrdersView extends StatelessWidget {
     }
   }
 
+  /// Membuka ulasan menu di tab Reviews (rute milik modul Reviews).
   void _openReview(BuildContext context, OrderItem item) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ReviewsPage(menuUuid: item.menuItemId),
-      ),
+    final menuUuid = item.menuItemId;
+    if (menuUuid == null) return;
+    context.goNamed(
+      AppRoutes.menuReviews,
+      pathParameters: {'menuUuid': menuUuid},
     );
   }
 }

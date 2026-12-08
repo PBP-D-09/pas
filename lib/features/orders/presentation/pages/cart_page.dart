@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/repositories/orders_repository.dart';
 import '../providers/cart_provider.dart';
-import '../providers/orders_errors.dart';
 import '../widgets/orders_format.dart';
 import '../widgets/orders_widgets.dart';
 import 'checkout_page.dart';
@@ -13,19 +12,15 @@ import 'order_placed_page.dart';
 
 /// Halaman keranjang (Your cart). Membutuhkan [CartProvider] dari pemanggil.
 class CartPage extends StatelessWidget {
-  const CartPage({required this.repository, this.hasToken, super.key});
+  const CartPage({required this.repository, super.key});
 
   final OrdersRepository repository;
-  final TokenCheck? hasToken;
 
   Future<void> _checkout(BuildContext context) async {
     final cart = context.read<CartProvider>();
     final navigator = Navigator.of(context);
     final order = await navigator.push<Order>(
-      MaterialPageRoute(
-        builder: (_) =>
-            CheckoutPage(repository: repository, hasToken: hasToken),
-      ),
+      MaterialPageRoute(builder: (_) => CheckoutPage(repository: repository)),
     );
     if (order == null) {
       // Keranjang bisa berubah (mis. stok habis), jadi muat ulang.
@@ -58,7 +53,7 @@ class CartPage extends StatelessWidget {
 
   Widget _buildBody(BuildContext context, CartProvider provider) {
     if (provider.needsLogin) {
-      return OrdersLoginRequiredState(onRetry: provider.load);
+      return const OrdersLoginRequiredState();
     }
     final cart = provider.cart;
     if (provider.isLoading && cart == null) {

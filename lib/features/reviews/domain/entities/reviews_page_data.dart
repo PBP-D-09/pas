@@ -75,3 +75,10 @@ class ReviewsPageData {
   final ReviewPagination pagination;
   final List<Review> reviews;
 }
+
+typedef ReviewMenuChoice = ({String uuid, String name, String tenant});
+typedef ReviewMenuPage = ({
+  List<ReviewMenuChoice> menus,
+  int? previous,
+  int? next,
+});

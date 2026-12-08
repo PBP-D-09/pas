@@ -10,18 +10,16 @@ import 'orders_errors.dart';
 
 /// State halaman My orders: riwayat, filter, dan aksi per pesanan.
 class OrdersProvider extends ChangeNotifier {
-  OrdersProvider(OrdersRepository repository, {TokenCheck? hasToken})
+  OrdersProvider(OrdersRepository repository)
     : _getOrders = GetOrders(repository),
       _cancelOrder = CancelOrder(repository),
       _updateOrderNote = UpdateOrderNote(repository),
-      _reorder = Reorder(repository),
-      _hasToken = hasToken ?? defaultTokenCheck;
+      _reorder = Reorder(repository);
 
   final GetOrders _getOrders;
   final CancelOrder _cancelOrder;
   final UpdateOrderNote _updateOrderNote;
   final Reorder _reorder;
-  final TokenCheck _hasToken;
 
   OrderHistory? _history;
   OrderFilter _filter = const OrderFilter();
@@ -41,12 +39,6 @@ class OrdersProvider extends ChangeNotifier {
   /// Memuat ulang riwayat. Saat [silent], daftar lama tetap tampil selama
   /// memuat (dipakai untuk pull-to-refresh dan setelah aksi).
   Future<void> load({bool silent = false}) async {
-    if (!_hasToken()) {
-      _needsLogin = true;
-      _history = null;
-      notifyListeners();
-      return;
-    }
     _needsLogin = false;
     _errorMessage = null;
     if (!silent || _history == null) {

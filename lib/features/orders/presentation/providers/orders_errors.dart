@@ -1,17 +1,11 @@
 import 'package:http/http.dart' as http;
 
 import '../../../../core/errors/app_failure.dart';
-import '../../../../core/network/auth_token.dart';
 
-/// Pemeriksa token yang bisa diganti saat tes.
-typedef TokenCheck = bool Function();
-
-bool defaultTokenCheck() => AuthToken.isAvailable;
-
-/// True jika error berarti user perlu login (token kosong/kedaluwarsa).
+/// True jika error berarti user perlu login (belum login atau sesi berakhir).
 /// 403 (mis. akun tenant) tidak termasuk: pesannya ditampilkan apa adanya.
 bool isUnauthorized(Object error) {
-  return error is AppFailure && error.isUnauthorized;
+  return error is AppFailure && error.statusCode == 401;
 }
 
 /// Pesan yang aman ditampilkan ke pengguna untuk error dari lapisan data.

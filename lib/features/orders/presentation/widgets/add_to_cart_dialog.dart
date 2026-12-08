@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-import '../../data/repositories/orders_repository_impl.dart';
 import '../../domain/repositories/orders_repository.dart';
 import '../../domain/usecases/manage_cart.dart';
 import '../providers/orders_errors.dart';
@@ -18,6 +18,8 @@ import 'orders_format.dart';
 ///   price: menu.price,
 /// );
 /// ```
+/// Repository diambil dari `Provider<OrdersRepository>` yang dipasang di
+/// `app.dart`, jadi pemanggil cukup mengirim data menu.
 /// Mengembalikan true jika item berhasil ditambahkan.
 Future<bool> showAddToCartDialog(
   BuildContext context, {
@@ -26,6 +28,7 @@ Future<bool> showAddToCartDialog(
   required int price,
   OrdersRepository? repository,
 }) async {
+  final addToCart = AddToCart(repository ?? context.read<OrdersRepository>());
   final messenger = ScaffoldMessenger.maybeOf(context);
   final quantity = await showDialog<int>(
     context: context,
@@ -33,7 +36,7 @@ Future<bool> showAddToCartDialog(
       menuItemId: menuItemId,
       menuName: menuName,
       price: price,
-      addToCart: AddToCart(repository ?? createOrdersRepository()),
+      addToCart: addToCart,
     ),
   );
   if (quantity == null) return false;
@@ -69,10 +72,6 @@ class _AddToCartDialogState extends State<AddToCartDialog> {
   String? _error;
 
   Future<void> _submit() async {
-    if (!defaultTokenCheck()) {
-      setState(() => _error = 'Log in from the Accounts tab to order.');
-      return;
-    }
     setState(() {
       _isSubmitting = true;
       _error = null;

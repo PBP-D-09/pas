@@ -1,16 +1,47 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:sustainabowl_mobile/core/theme/app_theme.dart';
+import 'package:sustainabowl_mobile/features/accounts/domain/entities/account.dart';
+import 'package:sustainabowl_mobile/features/accounts/domain/repositories/accounts_repository.dart';
+import 'package:sustainabowl_mobile/features/accounts/presentation/providers/accounts_provider.dart';
 import 'package:sustainabowl_mobile/features/orders/domain/entities/order.dart';
 import 'package:sustainabowl_mobile/features/orders/presentation/pages/orders_page.dart';
 import 'package:sustainabowl_mobile/features/orders/presentation/widgets/orders_format.dart';
 
 import '../fakes.dart';
 
-Widget _app(FakeOrdersRepository repository, {bool loggedIn = true}) {
-  return MaterialApp(
-    theme: AppTheme.light,
-    home: OrdersPage(repository: repository, hasToken: () => loggedIn),
+class _UnusedAccountsRepository implements AccountsRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+/// Sesi Accounts palsu; [role] null berarti belum login.
+AccountsProvider _session(AccountRole? role) {
+  final provider = AccountsProvider(_UnusedAccountsRepository())
+    ..restoring = false;
+  if (role != null) {
+    provider.account = Account(
+      id: 7,
+      email: 'customer@demo.sustainabowl.test',
+      role: role,
+      firstName: 'Demo',
+      lastName: 'Customer',
+    );
+  }
+  return provider;
+}
+
+Widget _app(
+  FakeOrdersRepository repository, {
+  AccountRole? role = AccountRole.customer,
+}) {
+  return ChangeNotifierProvider.value(
+    value: _session(role),
+    child: MaterialApp(
+      theme: AppTheme.light,
+      home: OrdersPage(repository: repository),
+    ),
   );
 }
 
@@ -21,13 +52,31 @@ void main() {
     expect(formatRupiah(1250000), 'Rp 1.250.000');
   });
 
-  testWidgets('shows the login state without a token', (tester) async {
+  testWidgets('asks guests to log in without calling the API', (tester) async {
     final repository = FakeOrdersRepository();
-    await tester.pumpWidget(_app(repository, loggedIn: false));
+    await tester.pumpWidget(_app(repository, role: null));
     await tester.pumpAndSettle();
 
     expect(find.text('Log in to see your orders'), findsOneWidget);
     expect(repository.calls, isEmpty);
+  });
+
+  testWidgets('tells tenants that ordering is for customers', (tester) async {
+    final repository = FakeOrdersRepository();
+    await tester.pumpWidget(_app(repository, role: AccountRole.tenant));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Orders are for customer accounts'), findsOneWidget);
+    expect(repository.calls, isEmpty);
+  });
+
+  testWidgets('shows the login state when the session has expired', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(FakeOrdersRepository(error: unauthorized)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log in to see your orders'), findsOneWidget);
   });
 
   testWidgets('lists orders with status filters and the cart badge', (

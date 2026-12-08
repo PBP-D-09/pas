@@ -89,14 +89,15 @@ Endpoint Django REST Framework modul **Catalog**:
 
 | Endpoint                                             | Method           | Akses              |
 | ---------------------------------------------------- | ---------------- | ------------------ |
-| `/api/v1/catalog/tenants/<id>/,`                     | GET              | Login              |
-| `/api/v1/catalog/tenants/<id>/manage/`               | GET              | Tenant             |
-| `/api/v1/catalog/tenants/menu-item/add/`             | POST             | Tenant             |
-| `/api/v1/catalog/tenants/menu-item/<id>/edit/`       | GET              | Tenant             |
+| `/api/v1/catalog/tenant-cuisine/`                    | GET              | Publik             |
+| `/api/v1/catalog/allergen-ingredient/`	           | GET              | Publik             |
+| `/api/v1/catalog/tenants/<id>/menu-item/`            | GET              | Login              |
+| `/api/v1/catalog/tenants/<id>/menu-item/<id>/`       | GET              | Login              |
+| `/api/v1/catalog/tenants/<id>/menu-category/`        | GET              | Login              |
+| `/api/v1/catalog/tenants/<id>/menu-category/<id>/`   | GET              | Login              |
+| `/api/v1/catalog/tenants/menu-item/save/`            | POST             | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/<id>/save/`       | PATCH            | Tenant             |
 | `/api/v1/catalog/tenants/menu-item/<id>/delete/`     | DELETE           | Tenant             |
-| `/api/v1/catalog/tenants/menu-category/add/`         | POST             | Tenant             |
-| `/api/v1/catalog/tenants/menu-category/<id>/edit/`   | GET              | Tenant             |
 | `/api/v1/catalog/tenants/menu-category/save/`        | POST             | Tenant             |
 | `/api/v1/catalog/tenants/menu-category/<id>/save/`   | PATCH            | Tenant             |
 | `/api/v1/catalog/tenants/menu-category/<id>/delete/` | DELETE           | Tenant             |
@@ -121,6 +122,18 @@ Catatan modul Map:
 - Alamat milik pengguna lain dibalas `404`. Alamat pertama otomatis menjadi alamat utama, dan hanya ada satu alamat utama per akun.
 - Koordinat dikirim dan diterima sebagai angka, lalu dibulatkan ke 6 angka desimal.
 
+Endpoint Django REST Framework modul **Reviews**:
+
+| Endpoint | Method | Akses |
+| --- | --- | --- |
+| `/api/v1/reviews/menus/` | GET | Publik |
+| `/api/v1/reviews/menus/<uuid>/` | GET | Publik |
+| `/api/v1/reviews/menus/<uuid>/` | POST | Pelanggan |
+| `/api/v1/reviews/<id>/` | GET | Publik |
+| `/api/v1/reviews/<id>/` | PATCH | Pelanggan pemilik review |
+| `/api/v1/reviews/<id>/` | DELETE | Pemilik review |
+| `/api/v1/reviews/<id>/helpful/` | POST | Pengguna yang login |
+
 Endpoint Django REST Framework modul **Orders** (keranjang, checkout, dan riwayat pesanan):
 
 | Endpoint                                  | Method        | Akses     |
@@ -141,9 +154,16 @@ Catatan modul Orders:
 - `GET checkout/` mengembalikan isi keranjang, alamat tersimpan (dari modul Map) beserta ongkir dan estimasi waktu, serta pilihan kemasan. Reusable container otomatis `disabled` jika stok wadah salah satu tenan habis. `POST checkout/` menerima `address_id`, `packaging_type`, dan `delivery_notes`, lalu membalas pesanan baru dengan status `201`.
 - Harga, ongkir, biaya kemasan, dan Eco Points selalu dihitung ulang di server. Aplikasi mobile tidak pernah mengirim angka harga.
 - Pesanan hanya bisa dibatalkan dan catatannya hanya bisa diubah selama statusnya `pending`. Pesanan, item keranjang, dan alamat milik pengguna lain dibalas `404`, dan akun tenan dibalas `403`.
-- Error validasi memakai format DRF (`{"detail": "..."}` atau `{"field": ["..."]}`). `HttpApiClient` menampilkan pesan tersebut apa adanya di aplikasi.
 
 ## Pembagian Tugas
+
+### Accounts (Joachim Susatiyo)
+
+Accounts menyediakan pendaftaran dan login pelanggan dan tenant, edit profil,
+dan unggah foto. Pelanggan juga dapat mengelola diet dan alergi, melihat
+rekomendasi menu, serta melihat dan mereset Eco Points. Token DRF tersimpan
+di penyimpanan aman perangkat. Semua data profil dan aktivitas berasal dari
+`/api/v1/accounts/` di Django.
 
 ### Catalog (Muhammad Zaky Robbani)
 
@@ -154,33 +174,37 @@ Modul Catalog menampilkan restoran tenan yang terdaftar dan menampilkan menu ite
 - **management item menu dan category**: untuk setiap tenan yang mengakses halaman katalog menunya masing-masing, terdapat opsi untuk berpindah halaman untuk mengurus pembuatan menu baru dan kategori baru per tenan
 - **integrasi**: data tenan berasal dari endpoint `/api/v1/catalog`.
 
-### Map (Awiddy Munaya Rajanadoli)
-
-Modul Map menampilkan lokasi tenan pada peta OpenStreetMap dan mengelola alamat pengiriman pengguna di aplikasi mobile.
-
-- **Peta tenan (publik)**: menampilkan pin lokasi tenan beserta jam buka, kategori makanan, radius pengiriman, dan jarak dari posisi pengguna. Daftar dapat difilter berdasarkan kota, kategori, status buka, dan radius.
-- **Alamat pengiriman (pelanggan)**: CRUD alamat pengiriman dengan memilih titik di peta atau mencari alamat lewat Nominatim, mengisi patokan lokasi dan catatan kurir, serta memilih alamat utama yang dipakai saat checkout di modul Orders.
-- **Lokasi tenan (tenant)**: tenant mengatur titik lokasi usaha, alamat, jam operasional, dan radius pengiriman.
-- **Integrasi**: semua data berasal dari endpoint `/api/v1/map/` pada web Django, diakses melalui `ApiClient` di `lib/core/network/` dan Clean Architecture di `lib/features/map/`.
-
 ### Orders (Anantha Kamal Eirian)
 
 Modul Orders menangani keranjang belanja, checkout dengan kemasan ramah lingkungan, dan riwayat pesanan pelanggan, sama seperti halaman Orders di web.
 
-- **Keranjang**: melihat isi keranjang, mengubah jumlah item dengan stepper, dan menghapus item. Modul lain dapat menambahkan menu ke keranjang melalui `showAddToCartDialog()` di `lib/features/orders/presentation/widgets/add_to_cart_dialog.dart`, yaitu dialog konfirmasi jumlah sebelum menambahkan ke keranjang.
+- **Keranjang**: melihat isi keranjang, mengubah jumlah item dengan stepper, dan menghapus item.
 - **Checkout**: memilih alamat pengiriman tersimpan (beserta ongkir dan estimasi waktu), memilih reusable container atau compostable box (beserta biaya dan Eco Points), serta menulis catatan pengiriman. Setelah pesanan dibuat, aplikasi menampilkan halaman konfirmasi.
-- **Riwayat pesanan (My orders)**: daftar pesanan dengan filter status dan rentang tanggal, pengingat pengembalian wadah reusable, pembatalan pesanan `pending`, pengubahan catatan pengiriman, pesan ulang (Order again), serta tombol Review yang membuka halaman Reviews untuk menu dari pesanan yang sudah `delivered`.
-- **Integrasi**: semua data berasal dari endpoint `/api/v1/orders/` pada web Django dan memakai Clean Architecture di `lib/features/orders/`.
+- **Riwayat pesanan (My orders)**: daftar pesanan dengan filter status dan rentang tanggal, pengingat pengembalian wadah reusable, pembatalan pesanan `pending`, pengubahan catatan pengiriman, pesan ulang (Order again), serta tombol Review yang membuka tab Reviews (rute `AppRoutes.menuReviews`) untuk menu dari pesanan yang sudah `delivered`.
+- **Login**: tab Orders hanya untuk pelanggan. Status login dibaca dari `AccountsProvider`, dan setiap request membawa token sesi Accounts. Tamu diarahkan ke tab Accounts, sedangkan akun tenant mendapat pesan bahwa pemesanan khusus pelanggan.
+- **Tambah ke keranjang dari Catalog**: `OrdersRepository` dipasang sebagai provider di `app.dart`, sehingga halaman menu cukup memanggil `showAddToCartDialog(context, menuItemId: ..., menuName: ..., price: ...)` dari `lib/features/orders/presentation/widgets/add_to_cart_dialog.dart` untuk menampilkan dialog konfirmasi jumlah.
+- **Struktur**: `lib/features/orders/` mengikuti Clean Architecture (`data`, `domain`, `presentation`). Tes ada di `test/features/orders/`.
 
-### Autentikasi sementara untuk pengembangan
+### Map (Awiddy Munaya Rajanadoli)
 
-`HttpApiClient` mengirim header `Authorization: Token <key>` dari `AuthToken.current` (`lib/core/network/auth_token.dart`). Modul Accounts cukup mengisi `AuthToken.current` setelah login dan mengosongkannya saat logout. Selama alur login belum tersedia, token dapat diberikan saat menjalankan aplikasi:
+Modul Map menampilkan lokasi tenan pada peta OpenStreetMap (`flutter_map`) dan mengelola alamat pengiriman serta lokasi usaha. Semua data berasal dari endpoint `/api/v1/map/` pada web Django.
 
-```bash
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000 --dart-define=API_TOKEN=<token>
-```
+- **Peta tenan (publik, tab Map)**: pin lokasi tenan di peta dan daftar kartu tenan dengan status buka/tutup, kategori, jam operasional, dan jarak. Ketuk pin atau kartu untuk melihat detail beserta lingkaran radius pengiriman. Pencarian nama/area dan filter kota, kategori, radius (1/3/5/10 km), serta "buka sekarang". Nomor telepon tenan hanya tampil untuk pengguna yang sudah login.
+- **Alamat pengiriman (pelanggan, tombol "Alamat saya")**: daftar alamat tersimpan, tambah dan ubah alamat dengan menaruh pin di peta atau mencari alamat (Nominatim lewat Django), lalu kolom alamat terisi otomatis. Pelanggan dapat menghapus alamat dengan konfirmasi dan memilih alamat utama. Di peta, chip "Dekat <label alamat utama>" mengurutkan tenan dari alamat utama.
+- **Lokasi usaha (tenant, tombol "Lokasi usaha")**: tenant menaruh pin lokasi usaha, mengisi alamat, kota, kategori, jam buka/tutup, dan radius pengiriman (0,5–50 km), lalu bisa menghapus lokasi dari peta.
+- **Validasi**: isian wajib tidak boleh kosong atau hanya spasi, panjang maksimal mengikuti model Django, nomor telepon minimal 8 angka, titik peta wajib dipilih, dan radius dibatasi 0,5–50 km. Error dari server ditampilkan di kolom yang bersangkutan.
+- **Struktur**: `lib/features/map/` mengikuti Clean Architecture (`data`, `domain`, `presentation`). Rute: `/map`, `/map/addresses`, `/map/addresses/new`, `/map/addresses/<id>/edit`, dan `/map/tenant-location`. Tes ada di `test/features/map/`.
 
-Token didapat dari `POST /api/v1/accounts/login/` (misalnya dengan akun demo `customer@demo.sustainabowl.test` / `Demo123!` setelah `python manage.py seed_demo` di repo web). Tanpa token, halaman Orders menampilkan ajakan login dan tidak memanggil API.
+### Reviews (I Komang Arka Darma Laksana)
+
+Reviews menampilkan ulasan per menu, ringkasan rating rasa dan kemasan, serta
+filter dan paginasi. Pelanggan dapat menulis dan mengedit ulasan dengan foto
+opsional. Pemilik dapat menghapus ulasannya dan pengguna yang login dapat
+menandai ulasan sebagai membantu.
+
+Tab Reviews mengambil UUID dari menu Django. Catalog dapat membuka ulasan
+melalui rute bernama `AppRoutes.menuReviews` dengan parameter `menuUuid`.
+Data berasal dari DRF dan aksi terautentikasi memakai token Accounts.
 
 ## Menjalankan Project
 
@@ -200,3 +224,7 @@ devenv shell flutter test
 ```
 
 Environment Flutter dan Android didefinisikan pada `devenv.nix`.
+
+Untuk menguji integrasi pada emulator Android, jalankan Django di port 8000
+dengan `10.0.2.2` di `ALLOWED_HOSTS`, lalu jalankan
+`flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000`.

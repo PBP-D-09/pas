@@ -1,30 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../features/accounts/presentation/pages/accounts_page.dart';
-import '../../features/catalog/presentation/pages/catalog_page.dart';
-import '../../features/landing/presentation/pages/landing_page.dart';
-import '../../features/map/presentation/pages/map_page.dart';
-import '../../features/orders/presentation/pages/orders_page.dart';
-import '../../features/reviews/presentation/pages/reviews_page.dart';
+class HomeShell extends StatelessWidget {
+  const HomeShell({super.key, required this.navigationShell});
 
-class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
-
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  int _selectedIndex = 0;
-
-  static const _pages = <Widget>[
-    LandingPage(),
-    CatalogPage(),
-    OrdersPage(),
-    MapPage(),
-    ReviewsPage(),
-    AccountsPage(),
-  ];
+  final StatefulNavigationShell navigationShell;
 
   static const _destinations = <BottomNavigationBarItem>[
     BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
@@ -32,10 +12,7 @@ class _HomeShellState extends State<HomeShell> {
       icon: Icon(Icons.restaurant_menu),
       label: 'Catalog',
     ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.shopping_cart),
-      label: 'Orders',
-    ),
+    BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Orders'),
     BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Map'),
     BottomNavigationBarItem(icon: Icon(Icons.star), label: 'Reviews'),
     BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Accounts'),
@@ -44,11 +21,11 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) => navigationShell.goBranch(index),
         items: _destinations,
       ),
     );

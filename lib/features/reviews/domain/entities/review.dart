@@ -45,3 +45,19 @@ class Review {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 }
+
+class ReviewDraft {
+  const ReviewDraft({
+    required this.foodRating,
+    required this.packagingRating,
+    required this.text,
+    this.photo,
+    this.removePhoto = false,
+  });
+
+  final int foodRating;
+  final int packagingRating;
+  final String text;
+  final ({String name, String contentType, List<int> bytes})? photo;
+  final bool removePhoto;
+}

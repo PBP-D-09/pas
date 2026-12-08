@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -5,97 +6,104 @@ import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../errors/app_failure.dart';
 import 'api_client.dart';
-import 'auth_token.dart';
 
 class HttpApiClient implements ApiClient {
-  const HttpApiClient({this.client});
+  const HttpApiClient({this._client, this.baseUrl = AppConfig.apiBaseUrl});
 
-  /// Diisi saat tes (mis. `MockClient`); null berarti client baru per request.
-  final http.Client? client;
+  final http.Client? _client;
+  final String baseUrl;
 
-  @override
-  Future<Object?> get(String path) {
-    return _send('GET', path);
-  }
+  Uri resolve(String path) => Uri.parse(baseUrl).resolve(path);
 
   @override
-  Future<Object?> post(
-    String path, {
-    Map<String, Object?> body = const <String, Object?>{},
-  }) {
-    return _send('POST', path, body: body);
-  }
+  Future<Object?> get(String path) => request('GET', path);
 
   @override
-  Future<Object?> patch(
-    String path, {
-    Map<String, Object?> body = const <String, Object?>{},
-  }) {
-    return _send('PATCH', path, body: body);
-  }
+  Future<Object?> post(String path, {Map<String, Object?> body = const {}}) =>
+      request('POST', path, body: body);
 
-  @override
-  Future<Object?> delete(String path) {
-    return _send('DELETE', path);
-  }
-
-  Future<Object?> _send(
+  Future<Object?> request(
     String method,
     String path, {
+    String? token,
     Map<String, Object?>? body,
-  }) async {
-    final request = http.Request(
-      method,
-      Uri.parse('${AppConfig.apiBaseUrl}$path'),
-    );
-    request.headers['Accept'] = 'application/json';
-    final token = AuthToken.current;
-    if (token != null && token.isNotEmpty) {
-      request.headers['Authorization'] = 'Token $token';
-    }
+  }) {
+    final request = http.Request(method, resolve(path));
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
+    return _send(request, token);
+  }
 
-    final injected = client;
-    final streamed = injected != null
-        ? await injected.send(request)
-        : await request.send();
-    final response = await http.Response.fromStream(streamed);
-
-    // DRF tidak menyertakan charset, jadi decode sebagai UTF-8 secara eksplisit.
-    final text = utf8.decode(response.bodyBytes);
-    final decoded = text.isEmpty ? null : _tryDecode(text);
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw AppFailure(
-        _errorMessage(decoded) ??
-            '$method $path gagal dengan status ${response.statusCode}',
-        statusCode: response.statusCode,
+  Future<Object?> upload(
+    String path, {
+    required String token,
+    required String field,
+    required String filename,
+    required String contentType,
+    required List<int> bytes,
+    String method = 'POST',
+    Map<String, String> fields = const {},
+  }) {
+    final request = http.MultipartRequest(method, resolve(path))
+      ..fields.addAll(fields)
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          field,
+          bytes,
+          filename: filename,
+          contentType: http.MediaType.parse(contentType),
+        ),
       );
-    }
-    return decoded;
+    return _send(request, token);
   }
-}
 
-Object? _tryDecode(String text) {
-  try {
-    return jsonDecode(text);
-  } on FormatException {
-    return null;
-  }
-}
-
-/// Pesan error DRF: `{"detail": "..."}` atau `{"field": ["..."]}`.
-String? _errorMessage(Object? body) {
-  if (body is! Map) return null;
-  final detail = body['detail'];
-  if (detail is String && detail.isNotEmpty) return detail;
-  for (final value in body.values) {
-    if (value is String && value.isNotEmpty) return value;
-    if (value is List && value.isNotEmpty && value.first is String) {
-      return value.first as String;
+  Future<Object?> _send(http.BaseRequest request, String? token) async {
+    request.headers['Accept'] = 'application/json';
+    if (token != null) request.headers['Authorization'] = 'Token $token';
+    final client = _client ?? http.Client();
+    try {
+      final response = await client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 20));
+      final status = response.statusCode;
+      final success = status >= 200 && status < 300;
+      Object? data;
+      if (response.bodyBytes.isNotEmpty) {
+        try {
+          data = jsonDecode(utf8.decode(response.bodyBytes));
+        } on FormatException {
+          if (success) throw const AppFailure('Respons server tidak valid.');
+        }
+      }
+      if (success) return data;
+      final errors = <String, String>{};
+      if (data is Map<String, dynamic>) {
+        for (final MapEntry(:key, :value) in data.entries) {
+          if (value is String) errors[key] = value;
+          if (value is List && value.isNotEmpty) {
+            errors[key] = value.join('\n');
+          }
+        }
+      }
+      throw AppFailure(
+        errors['detail'] ??
+            errors['error'] ??
+            errors['non_field_errors'] ??
+            (status == 400 && errors.isNotEmpty
+                ? 'Periksa kembali isian formulir.'
+                : 'Permintaan gagal (HTTP $status).'),
+        statusCode: status,
+        fieldErrors: errors,
+      );
+    } on TimeoutException {
+      throw const AppFailure('Server terlalu lama merespons.');
+    } on http.ClientException {
+      throw const AppFailure('Tidak dapat terhubung ke server.');
+    } finally {
+      if (_client == null) client.close();
     }
   }
-  return null;
 }

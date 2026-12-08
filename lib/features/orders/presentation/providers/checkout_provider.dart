@@ -10,14 +10,12 @@ import 'orders_errors.dart';
 const deliveryNoteMaxLength = 500;
 
 class CheckoutProvider extends ChangeNotifier {
-  CheckoutProvider(OrdersRepository repository, {TokenCheck? hasToken})
+  CheckoutProvider(OrdersRepository repository)
     : _getSummary = GetCheckoutSummary(repository),
-      _placeOrder = PlaceOrder(repository),
-      _hasToken = hasToken ?? defaultTokenCheck;
+      _placeOrder = PlaceOrder(repository);
 
   final GetCheckoutSummary _getSummary;
   final PlaceOrder _placeOrder;
-  final TokenCheck _hasToken;
 
   CheckoutSummary? _summary;
   String? _errorMessage;
@@ -63,11 +61,6 @@ class CheckoutProvider extends ChangeNotifier {
       !_isPlacing && selectedAddress != null && selectedOption != null;
 
   Future<void> load() async {
-    if (!_hasToken()) {
-      _needsLogin = true;
-      notifyListeners();
-      return;
-    }
     _needsLogin = false;
     _isLoading = true;
     _errorMessage = null;

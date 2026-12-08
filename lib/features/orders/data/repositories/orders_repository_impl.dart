@@ -1,4 +1,3 @@
-import '../../../../core/network/http_api_client.dart';
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/checkout_summary.dart';
 import '../../domain/entities/order.dart';
@@ -10,13 +9,7 @@ import '../models/checkout_summary_model.dart';
 import '../models/order_history_model.dart';
 import '../models/order_model.dart';
 
-/// Repository Orders yang memanggil API Django lewat [HttpApiClient].
-OrdersRepository createOrdersRepository() {
-  return const OrdersRepositoryImpl(
-    remoteDataSource: OrdersRemoteDataSource(apiClient: HttpApiClient()),
-  );
-}
-
+/// Repository Orders yang memetakan JSON DRF ke entity domain.
 class OrdersRepositoryImpl implements OrdersRepository {
   const OrdersRepositoryImpl({required this.remoteDataSource});
 

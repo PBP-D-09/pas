@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:sustainabowl_mobile/core/errors/app_failure.dart';
-import 'package:sustainabowl_mobile/core/network/api_client.dart';
+import 'package:sustainabowl_mobile/core/network/http_api_client.dart';
+import 'package:sustainabowl_mobile/features/orders/data/datasources/orders_remote_data_source.dart';
 import 'package:sustainabowl_mobile/features/orders/data/models/cart_model.dart';
 import 'package:sustainabowl_mobile/features/orders/data/models/checkout_summary_model.dart';
 import 'package:sustainabowl_mobile/features/orders/data/models/order_history_model.dart';
@@ -134,41 +137,40 @@ class FakeOrdersRepository implements OrdersRepository {
   }
 }
 
-/// ApiClient palsu yang mencatat setiap request.
-class RecordingApiClient implements ApiClient {
-  RecordingApiClient([this.response]);
+/// [HttpApiClient] di atas MockClient yang mencatat setiap request dan
+/// selalu menjawab [responseBody].
+class RecordingHttp {
+  RecordingHttp(this.responseBody);
 
-  final Object? response;
-  final List<String> requests = [];
-  final List<Map<String, Object?>> bodies = [];
+  final String responseBody;
+  final List<http.Request> requests = [];
 
-  Future<Object?> _record(String line, [Map<String, Object?>? body]) async {
-    requests.add(line);
-    if (body != null) bodies.add(body);
-    return response;
+  late final HttpApiClient client = HttpApiClient(
+    client: MockClient((request) async {
+      requests.add(request);
+      return http.Response.bytes(utf8.encode(responseBody), 200);
+    }),
+  );
+
+  /// `METHOD /path?query` untuk setiap request, sesuai urutan.
+  List<String> get lines => [
+    for (final request in requests)
+      '${request.method} ${request.url.path}'
+          '${request.url.hasQuery ? '?${request.url.query}' : ''}',
+  ];
+
+  /// Body JSON dari request yang punya body.
+  List<Object?> get bodies => [
+    for (final request in requests)
+      if (request.body.isNotEmpty) jsonDecode(request.body),
+  ];
+
+  OrdersRemoteDataSource source({String? token = 'session-token'}) {
+    return OrdersRemoteDataSource(
+      apiClient: client,
+      readToken: () async => token,
+    );
   }
-
-  @override
-  Future<Object?> get(String path) => _record('GET $path');
-
-  @override
-  Future<Object?> post(
-    String path, {
-    Map<String, Object?> body = const <String, Object?>{},
-  }) {
-    return _record('POST $path', body);
-  }
-
-  @override
-  Future<Object?> patch(
-    String path, {
-    Map<String, Object?> body = const <String, Object?>{},
-  }) {
-    return _record('PATCH $path', body);
-  }
-
-  @override
-  Future<Object?> delete(String path) => _record('DELETE $path');
 }
 
 const unauthorized = AppFailure(

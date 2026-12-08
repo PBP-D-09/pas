@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sustainabowl_mobile/features/orders/data/datasources/orders_remote_data_source.dart';
+import 'package:sustainabowl_mobile/core/errors/app_failure.dart';
 import 'package:sustainabowl_mobile/features/orders/data/models/cart_model.dart';
 import 'package:sustainabowl_mobile/features/orders/data/models/order_history_model.dart';
 import 'package:sustainabowl_mobile/features/orders/data/repositories/orders_repository_impl.dart';
@@ -73,9 +73,9 @@ void main() {
   });
 
   group('remote data source', () {
-    test('uses the DRF paths, methods and bodies', () async {
-      final client = RecordingApiClient(jsonDecode(cartResponse));
-      final source = OrdersRemoteDataSource(apiClient: client);
+    test('uses the DRF paths, methods, bodies and session token', () async {
+      final http = RecordingHttp(cartResponse);
+      final source = http.source();
 
       await source.getCart();
       await source.addCartItem('menu-1', 2);
@@ -91,7 +91,7 @@ void main() {
       await source.updateOrderNote('order-1', 'Pagar hijau');
       await source.reorder('order-1');
 
-      expect(client.requests, [
+      expect(http.lines, [
         'GET /api/v1/orders/cart/',
         'POST /api/v1/orders/cart/items/',
         'PATCH /api/v1/orders/cart/items/item-1/',
@@ -102,19 +102,36 @@ void main() {
         'PATCH /api/v1/orders/order-1/note/',
         'POST /api/v1/orders/order-1/reorder/',
       ]);
-      expect(client.bodies[0], {'menu_item_id': 'menu-1', 'quantity': 2});
-      expect(client.bodies[1], {'quantity': 3});
-      expect(client.bodies[2], {
-        'address_id': 4,
-        'packaging_type': 'compostable',
-        'delivery_notes': 'Titip satpam',
-      });
-      expect(client.bodies[4], {'delivery_notes': 'Pagar hijau'});
+      expect(http.bodies, [
+        {'menu_item_id': 'menu-1', 'quantity': 2},
+        {'quantity': 3},
+        {
+          'address_id': 4,
+          'packaging_type': 'compostable',
+          'delivery_notes': 'Titip satpam',
+        },
+        {'delivery_notes': 'Pagar hijau'},
+      ]);
+      for (final request in http.requests) {
+        expect(request.headers['Authorization'], 'Token session-token');
+      }
+    });
+
+    test('asks for login without a session token', () async {
+      final http = RecordingHttp(cartResponse);
+
+      await expectLater(
+        http.source(token: null).getCart(),
+        throwsA(
+          isA<AppFailure>().having((e) => e.statusCode, 'statusCode', 401),
+        ),
+      );
+      expect(http.requests, isEmpty);
     });
 
     test('builds the order history query string from the filter', () async {
-      final client = RecordingApiClient(jsonDecode(ordersResponse));
-      final source = OrdersRemoteDataSource(apiClient: client);
+      final http = RecordingHttp(ordersResponse);
+      final source = http.source();
 
       await source.getOrders(const OrderFilter());
       await source.getOrders(
@@ -128,7 +145,7 @@ void main() {
         ),
       );
 
-      expect(client.requests, [
+      expect(http.lines, [
         'GET /api/v1/orders/',
         'GET /api/v1/orders/?status=delivered&date_range=7_days',
         'GET /api/v1/orders/?date_range=custom&start_date=2026-11-01'
@@ -139,9 +156,7 @@ void main() {
 
   test('repository maps responses into entities', () async {
     final repository = OrdersRepositoryImpl(
-      remoteDataSource: OrdersRemoteDataSource(
-        apiClient: RecordingApiClient(jsonDecode(placedOrderResponse)),
-      ),
+      remoteDataSource: RecordingHttp(placedOrderResponse).source(),
     );
 
     final order = await repository.placeOrder(

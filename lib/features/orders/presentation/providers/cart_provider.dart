@@ -6,18 +6,16 @@ import '../../domain/usecases/manage_cart.dart';
 import 'orders_errors.dart';
 
 class CartProvider extends ChangeNotifier {
-  CartProvider(OrdersRepository repository, {TokenCheck? hasToken})
+  CartProvider(OrdersRepository repository)
     : _getCart = GetCart(repository),
       _addToCart = AddToCart(repository),
       _updateCartItem = UpdateCartItem(repository),
-      _removeCartItem = RemoveCartItem(repository),
-      _hasToken = hasToken ?? defaultTokenCheck;
+      _removeCartItem = RemoveCartItem(repository);
 
   final GetCart _getCart;
   final AddToCart _addToCart;
   final UpdateCartItem _updateCartItem;
   final RemoveCartItem _removeCartItem;
-  final TokenCheck _hasToken;
 
   Cart? _cart;
   String? _errorMessage;
@@ -34,12 +32,6 @@ class CartProvider extends ChangeNotifier {
   bool isBusy(String itemId) => _busyItemIds.contains(itemId);
 
   Future<void> load() async {
-    if (!_hasToken()) {
-      _needsLogin = true;
-      _cart = null;
-      notifyListeners();
-      return;
-    }
     _needsLogin = false;
     _isLoading = true;
     _errorMessage = null;

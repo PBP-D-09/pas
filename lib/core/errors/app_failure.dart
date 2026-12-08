@@ -1,12 +1,13 @@
 class AppFailure implements Exception {
-  const AppFailure(this.message, {this.statusCode});
+  const AppFailure(
+    this.message, {
+    this.statusCode,
+    this.fieldErrors = const {},
+  });
 
   final String message;
-
-  /// Kode status HTTP jika kegagalan berasal dari respons server.
   final int? statusCode;
-
-  bool get isUnauthorized => statusCode == 401;
+  final Map<String, String> fieldErrors;
 
   @override
   String toString() => message;

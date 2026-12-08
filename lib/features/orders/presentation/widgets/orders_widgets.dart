@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/routing/app_routes.dart';
 
 import '../../domain/entities/cart.dart';
 import '../../domain/entities/order.dart';
@@ -87,20 +90,35 @@ class OrdersMessageState extends StatelessWidget {
 }
 
 class OrdersLoginRequiredState extends StatelessWidget {
-  const OrdersLoginRequiredState({required this.onRetry, super.key});
-
-  final VoidCallback onRetry;
+  const OrdersLoginRequiredState({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
     return OrdersMessageState(
       icon: Icons.lock_outline,
       title: 'Log in to see your orders',
       message:
           'Your cart and order history are linked to your SustainaBowl '
-          'customer account. Log in from the Accounts tab, then try again.',
-      actionLabel: 'Try again',
-      onAction: onRetry,
+          'customer account. Log in from the Accounts tab to continue.',
+      actionLabel: 'Go to Accounts',
+      onAction: router == null ? null : () => router.go(AppRoutes.accounts),
+    );
+  }
+}
+
+/// Akun tenant tidak punya keranjang; pemesanan hanya untuk pelanggan.
+class OrdersCustomerOnlyState extends StatelessWidget {
+  const OrdersCustomerOnlyState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const OrdersMessageState(
+      icon: Icons.storefront_outlined,
+      title: 'Orders are for customer accounts',
+      message:
+          'You are logged in as a tenant. Log in with a customer account '
+          'to fill a cart, check out, and track your orders.',
     );
   }
 }

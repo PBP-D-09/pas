@@ -1,20 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/entities/checkout_summary.dart';
 import '../../domain/repositories/orders_repository.dart';
 import '../providers/checkout_provider.dart';
-import '../providers/orders_errors.dart';
 import '../widgets/orders_format.dart';
 import '../widgets/orders_widgets.dart';
 
 /// Checkout: pilih alamat, kemasan ramah lingkungan, dan catatan pengiriman.
 /// Mengembalikan `Order` lewat `Navigator.pop` setelah pesanan dibuat.
 class CheckoutPage extends StatefulWidget {
-  const CheckoutPage({required this.repository, this.hasToken, super.key});
+  const CheckoutPage({required this.repository, super.key});
 
   final OrdersRepository repository;
-  final TokenCheck? hasToken;
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -43,9 +41,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) =>
-          CheckoutProvider(widget.repository, hasToken: widget.hasToken)
-            ..load(),
+      create: (_) => CheckoutProvider(widget.repository)..load(),
       child: Consumer<CheckoutProvider>(
         builder: (context, provider, _) {
           final summary = provider.summary;
@@ -66,7 +62,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   Widget _buildBody(BuildContext context, CheckoutProvider provider) {
     if (provider.needsLogin) {
-      return OrdersLoginRequiredState(onRetry: provider.load);
+      return const OrdersLoginRequiredState();
     }
     final summary = provider.summary;
     if (provider.isLoading && summary == null) {
