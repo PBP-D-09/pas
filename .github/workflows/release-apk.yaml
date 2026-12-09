@@ -1,0 +1,60 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: |
+          flutter build apk --release \
+            --dart-define=API_BASE_URL=https://joachim-susatiyo-sustainabowl.pws.cs.ui.ac.id
+          mv build/app/outputs/flutter-apk/app-release.apk \
+            build/app/outputs/flutter-apk/sustainabowl.apk
+          test -s build/app/outputs/flutter-apk/sustainabowl.apk
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          apk=build/app/outputs/flutter-apk/sustainabowl.apk
+          if existing_apk=$(gh release view "$tag" --json assets \
+            --jq '.assets[] | select(.name == "sustainabowl.apk") | .name'); then
+            if [[ -z "$existing_apk" ]]; then
+              gh release upload "$tag" "$apk"
+            else
+              echo "APK already attached to $tag."
+            fi
+          else
+            gh release create "$tag" "$apk" --verify-tag --generate-notes
+          fi
