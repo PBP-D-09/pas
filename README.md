@@ -229,6 +229,10 @@ Untuk menguji integrasi pada emulator Android, jalankan Django di port 8000
 dengan `10.0.2.2` di `ALLOWED_HOSTS`, lalu jalankan
 `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000`.
 
+## Links
+
+* [Figma](https://www.figma.com/design/jlTevWxK0uS15Kw4UGy6iW/SustainaBowl-Modules?m=auto&t=5ZTaJof03b5cdPk5-1)
+
 ## AI Disclosure
 
 Kelompok kami menggunakan asisten AI, baik itu coding agents ataupun web chabot biasa. Penggunaan AI digunakan sejak tahap desain dari Figma menjadi sebuah aplikasi mobile. AI digunakan untuk membuat framework template aplikasi (clean architecture) yang kemudian dikembangkan lebih lanjut.
