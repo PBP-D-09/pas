@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../accounts/domain/entities/account.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/usecases/get_catalog.dart';
@@ -23,61 +24,112 @@ class CatalogFetchProvider extends ChangeNotifier {
   final GetMenuCategories getMenuCategories;
   final GetMenuCategory getMenuCategory;
 
-  // Data
+  // General data
   Map<int, TenantProfile> _tenants = {};
   List<TenantCuisine> _tenantCuisines = [];
   List<AllergenIngredient> _allergenIngredients = [];
-  List<MenuItem> _menuItems = [];
+
   MenuItem? _selectedMenuItem;
-  List<MenuCategory> _menuCategories = [];
   MenuCategory? _selectedMenuCategory;
 
-  // Loading states
+  // Currently displayed tenant
+  int? _activeTenantId;
+
+  // Tenant-specific menu data
+  final Map<int, List<MenuItem>> _menuItemsByTenant = {};
+  final Map<int, List<MenuCategory>> _menuCategoriesByTenant = {};
+
+  // Tenant-specific loading states
+  final Map<int, bool> _loadingMenuItemsByTenant = {};
+  final Map<int, bool> _loadingMenuCategoriesByTenant = {};
+
+  // Tenant-specific errors
+  final Map<int, String?> _menuItemsErrorsByTenant = {};
+  final Map<int, String?> _menuCategoriesErrorsByTenant = {};
+
+  // Request identifiers prevent older requests from overwriting newer ones.
+  final Map<int, int> _menuItemsRequestIds = {};
+  final Map<int, int> _menuCategoriesRequestIds = {};
+
+  // General loading states
   bool _isLoadingTenants = false;
   bool _isLoadingTenantCuisines = false;
   bool _isLoadingAllergenIngredients = false;
-  bool _isLoadingMenuItems = false;
   bool _isLoadingMenuItem = false;
-  bool _isLoadingMenuCategories = false;
   bool _isLoadingMenuCategory = false;
 
-  // Error messages
+  // General errors
   String? _tenantsError;
   String? _tenantCuisinesError;
   String? _allergenIngredientsError;
-  String? _menuItemsError;
   String? _menuItemError;
-  String? _menuCategoriesError;
   String? _menuCategoryError;
 
-  // Getters
+  // Select the tenant whose menu is currently displayed.
+  void setActiveTenant(int tenantId) {
+    if (_activeTenantId == tenantId) return;
+
+    _activeTenantId = tenantId;
+    notifyListeners();
+  }
+
+  int? get activeTenantId => _activeTenantId;
+
+  // General data getters
   Map<int, TenantProfile> get tenants => _tenants;
+
   List<TenantCuisine> get tenantCuisines => _tenantCuisines;
+
   List<AllergenIngredient> get allergenIngredients =>
       _allergenIngredients;
-  List<MenuItem> get menuItems => _menuItems;
+
   MenuItem? get selectedMenuItem => _selectedMenuItem;
-  List<MenuCategory> get menuCategories => _menuCategories;
+
   MenuCategory? get selectedMenuCategory => _selectedMenuCategory;
 
+  // Active tenant menu getters
+  List<MenuItem> get menuItems =>
+      _menuItemsByTenant[_activeTenantId] ?? const [];
+
+  List<MenuCategory> get menuCategories =>
+      _menuCategoriesByTenant[_activeTenantId] ?? const [];
+
+  bool get isLoadingMenuItems =>
+      _loadingMenuItemsByTenant[_activeTenantId] ?? false;
+
+  bool get isLoadingMenuCategories =>
+      _loadingMenuCategoriesByTenant[_activeTenantId] ?? false;
+
+  String? get menuItemsError =>
+      _menuItemsErrorsByTenant[_activeTenantId];
+
+  String? get menuCategoriesError =>
+      _menuCategoriesErrorsByTenant[_activeTenantId];
+
+  // General loading getters
   bool get isLoadingTenants => _isLoadingTenants;
+
   bool get isLoadingTenantCuisines => _isLoadingTenantCuisines;
+
   bool get isLoadingAllergenIngredients =>
       _isLoadingAllergenIngredients;
-  bool get isLoadingMenuItems => _isLoadingMenuItems;
+
   bool get isLoadingMenuItem => _isLoadingMenuItem;
-  bool get isLoadingMenuCategories => _isLoadingMenuCategories;
+
   bool get isLoadingMenuCategory => _isLoadingMenuCategory;
 
+  // General error getters
   String? get tenantsError => _tenantsError;
+
   String? get tenantCuisinesError => _tenantCuisinesError;
+
   String? get allergenIngredientsError => _allergenIngredientsError;
-  String? get menuItemsError => _menuItemsError;
+
   String? get menuItemError => _menuItemError;
-  String? get menuCategoriesError => _menuCategoriesError;
+
   String? get menuCategoryError => _menuCategoryError;
-  
-  // Fetch tenant
+
+  // Fetch tenants
   Future<void> fetchTenants() async {
     _isLoadingTenants = true;
     _tenantsError = null;
@@ -92,7 +144,7 @@ class CatalogFetchProvider extends ChangeNotifier {
       _isLoadingTenants = false;
       notifyListeners();
     }
-  }  
+  }
 
   // Fetch tenant cuisines
   Future<void> fetchTenantCuisines() async {
@@ -128,20 +180,32 @@ class CatalogFetchProvider extends ChangeNotifier {
     }
   }
 
-  // Fetch menu items
+  // Fetch menu items for a particular tenant
   Future<void> fetchMenuItems(int tenantId) async {
-    _isLoadingMenuItems = true;
-    _menuItemsError = null;
+    final requestId = (_menuItemsRequestIds[tenantId] ?? 0) + 1;
+    _menuItemsRequestIds[tenantId] = requestId;
+
+    _loadingMenuItemsByTenant[tenantId] = true;
+    _menuItemsErrorsByTenant[tenantId] = null;
     notifyListeners();
 
     try {
-      _menuItems = await getMenuItems.call(tenantId);
+      final result = await getMenuItems.call(tenantId);
+
+      // Ignore an older request if a newer request has started.
+      if (_menuItemsRequestIds[tenantId] == requestId) {
+        _menuItemsByTenant[tenantId] = result;
+      }
     } catch (e) {
-      _menuItemsError = e.toString();
+      if (_menuItemsRequestIds[tenantId] == requestId) {
+        _menuItemsErrorsByTenant[tenantId] = e.toString();
+      }
       rethrow;
     } finally {
-      _isLoadingMenuItems = false;
-      notifyListeners();
+      if (_menuItemsRequestIds[tenantId] == requestId) {
+        _loadingMenuItemsByTenant[tenantId] = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -163,20 +227,32 @@ class CatalogFetchProvider extends ChangeNotifier {
     }
   }
 
-  // Fetch menu categories
+  // Fetch menu categories for a particular tenant
   Future<void> fetchMenuCategories(int tenantId) async {
-    _isLoadingMenuCategories = true;
-    _menuCategoriesError = null;
+    final requestId =
+        (_menuCategoriesRequestIds[tenantId] ?? 0) + 1;
+    _menuCategoriesRequestIds[tenantId] = requestId;
+
+    _loadingMenuCategoriesByTenant[tenantId] = true;
+    _menuCategoriesErrorsByTenant[tenantId] = null;
     notifyListeners();
 
     try {
-      _menuCategories = await getMenuCategories.call(tenantId);
+      final result = await getMenuCategories.call(tenantId);
+
+      if (_menuCategoriesRequestIds[tenantId] == requestId) {
+        _menuCategoriesByTenant[tenantId] = result;
+      }
     } catch (e) {
-      _menuCategoriesError = e.toString();
+      if (_menuCategoriesRequestIds[tenantId] == requestId) {
+        _menuCategoriesErrorsByTenant[tenantId] = e.toString();
+      }
       rethrow;
     } finally {
-      _isLoadingMenuCategories = false;
-      notifyListeners();
+      if (_menuCategoriesRequestIds[tenantId] == requestId) {
+        _loadingMenuCategoriesByTenant[tenantId] = false;
+        notifyListeners();
+      }
     }
   }
 

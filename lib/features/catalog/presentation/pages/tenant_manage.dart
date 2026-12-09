@@ -182,17 +182,31 @@ class _TenantManagePageState extends State<TenantManagePage>
     required T id,
     required DeleteCatalogRecord<T> onDelete,
   }) async {
-    // Keep your existing confirmation dialog implementation.
-    // When the user confirms:
+    String message;
+
+    if (type == 'category') {
+      final provider = context.read<CatalogFetchProvider>();
+
+      final affectedItems = provider.menuItems
+          .where((item) => item.category == id)
+          .length;
+
+      message = affectedItems == 0
+          ? 'Are you sure you want to delete "$name"?'
+          : 'Are you sure you want to delete "$name"? '
+              '$affectedItems menu item(s) will become uncategorized. '
+              'The menu items themselves will not be deleted.';
+    } else {
+      message = 'Are you sure you want to delete "$name"? '
+          'This action cannot be undone.';
+    }
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
           title: Text('Delete $type?'),
-          content: Text(
-            'Are you sure you want to delete "$name"? '
-            'This action cannot be undone.',
-          ),
+          content: Text(message),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
