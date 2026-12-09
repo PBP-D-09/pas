@@ -8,7 +8,7 @@ class CatalogRemoteDataSource {
   static const _prefix = '/api/v1/catalog/';
 
   Future<Object?> getTenants() {
-    return apiClient.get('${_prefix}tenant/');
+    return apiClient.get('${_prefix}tenants/');
   }
 
   Future<Object?> getTenantCuisines() {

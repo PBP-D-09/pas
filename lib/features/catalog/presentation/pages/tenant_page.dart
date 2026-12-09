@@ -35,6 +35,11 @@ class _TenantPageState extends State<TenantPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
+      context
+          .read<CatalogFetchProvider>()
+          .setActiveTenant(widget.tenantId);
+
       _loadMenu();
     });
   }
@@ -48,7 +53,7 @@ class _TenantPageState extends State<TenantPage> {
         provider.fetchMenuCategories(widget.tenantId),
       ]);
     } catch (_) {
-      // The provider stores the individual error messages.
+      
     }
   }
 
