@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+
 import '../../../accounts/domain/entities/account.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/usecases/get_catalog.dart';
@@ -29,6 +29,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   List<TenantCuisine> _tenantCuisines = [];
   List<AllergenIngredient> _allergenIngredients = [];
 
+  // Currently selected data
   MenuItem? _selectedMenuItem;
   MenuCategory? _selectedMenuCategory;
 
@@ -47,7 +48,13 @@ class CatalogFetchProvider extends ChangeNotifier {
   final Map<int, String?> _menuItemsErrorsByTenant = {};
   final Map<int, String?> _menuCategoriesErrorsByTenant = {};
 
-  // Request identifiers prevent older requests from overwriting newer ones.
+  // Request identifiers
+  int _tenantsRequestId = 0;
+  int _tenantCuisinesRequestId = 0;
+  int _allergenIngredientsRequestId = 0;
+  int _menuItemRequestId = 0;
+  int _menuCategoryRequestId = 0;
+
   final Map<int, int> _menuItemsRequestIds = {};
   final Map<int, int> _menuCategoriesRequestIds = {};
 
@@ -65,7 +72,6 @@ class CatalogFetchProvider extends ChangeNotifier {
   String? _menuItemError;
   String? _menuCategoryError;
 
-  // Select the tenant whose menu is currently displayed.
   void setActiveTenant(int tenantId) {
     if (_activeTenantId == tenantId) return;
 
@@ -75,18 +81,17 @@ class CatalogFetchProvider extends ChangeNotifier {
 
   int? get activeTenantId => _activeTenantId;
 
-  // General data getters
   Map<int, TenantProfile> get tenants => _tenants;
 
   List<TenantCuisine> get tenantCuisines => _tenantCuisines;
+
   List<AllergenIngredient> get allergenIngredients =>
       _allergenIngredients;
-  List<MenuItem> get menuItems => _menuItems;
+
   MenuItem? get selectedMenuItem => _selectedMenuItem;
 
   MenuCategory? get selectedMenuCategory => _selectedMenuCategory;
 
-  // Active tenant menu getters
   List<MenuItem> get menuItems =>
       _menuItemsByTenant[_activeTenantId] ?? const [];
 
@@ -105,18 +110,17 @@ class CatalogFetchProvider extends ChangeNotifier {
   String? get menuCategoriesError =>
       _menuCategoriesErrorsByTenant[_activeTenantId];
 
-  // General loading getters
   bool get isLoadingTenants => _isLoadingTenants;
 
   bool get isLoadingTenantCuisines => _isLoadingTenantCuisines;
+
   bool get isLoadingAllergenIngredients =>
       _isLoadingAllergenIngredients;
-  bool get isLoadingMenuItems => _isLoadingMenuItems;
+
   bool get isLoadingMenuItem => _isLoadingMenuItem;
 
   bool get isLoadingMenuCategory => _isLoadingMenuCategory;
 
-  // General error getters
   String? get tenantsError => _tenantsError;
 
   String? get tenantCuisinesError => _tenantCuisinesError;
@@ -126,59 +130,82 @@ class CatalogFetchProvider extends ChangeNotifier {
   String? get menuItemError => _menuItemError;
 
   String? get menuCategoryError => _menuCategoryError;
-  
-  // Fetch tenant
+
   Future<void> fetchTenants() async {
+    final requestId = ++_tenantsRequestId;
+
     _isLoadingTenants = true;
     _tenantsError = null;
     notifyListeners();
 
     try {
-      _tenants = await getTenants.call();
+      final result = await getTenants.call();
+
+      if (requestId == _tenantsRequestId) {
+        _tenants = result;
+      }
     } catch (e) {
-      _tenantsError = e.toString();
-      rethrow;
+      if (requestId == _tenantsRequestId) {
+        _tenantsError = e.toString();
+      }
     } finally {
-      _isLoadingTenants = false;
-      notifyListeners();
+      if (requestId == _tenantsRequestId) {
+        _isLoadingTenants = false;
+        notifyListeners();
+      }
     }
   }
 
-  // Fetch tenant cuisines
   Future<void> fetchTenantCuisines() async {
+    final requestId = ++_tenantCuisinesRequestId;
+
     _isLoadingTenantCuisines = true;
     _tenantCuisinesError = null;
     notifyListeners();
 
     try {
-      _tenantCuisines = await getTenantCuisines.call();
+      final result = await getTenantCuisines.call();
+
+      if (requestId == _tenantCuisinesRequestId) {
+        _tenantCuisines = result;
+      }
     } catch (e) {
-      _tenantCuisinesError = e.toString();
-      rethrow;
+      if (requestId == _tenantCuisinesRequestId) {
+        _tenantCuisinesError = e.toString();
+      }
     } finally {
-      _isLoadingTenantCuisines = false;
-      notifyListeners();
+      if (requestId == _tenantCuisinesRequestId) {
+        _isLoadingTenantCuisines = false;
+        notifyListeners();
+      }
     }
   }
 
-  // Fetch allergen ingredients
   Future<void> fetchAllergenIngredients() async {
+    final requestId = ++_allergenIngredientsRequestId;
+
     _isLoadingAllergenIngredients = true;
     _allergenIngredientsError = null;
     notifyListeners();
 
     try {
-      _allergenIngredients = await getAllergenIngredients.call();
+      final result = await getAllergenIngredients.call();
+
+      if (requestId == _allergenIngredientsRequestId) {
+        _allergenIngredients = result;
+      }
     } catch (e) {
-      _allergenIngredientsError = e.toString();
-      rethrow;
+      if (requestId == _allergenIngredientsRequestId) {
+        _allergenIngredientsError = e.toString();
+      }
     } finally {
-      _isLoadingAllergenIngredients = false;
-      notifyListeners();
+      if (requestId == _allergenIngredientsRequestId) {
+        _isLoadingAllergenIngredients = false;
+        notifyListeners();
+      }
     }
   }
 
-  // Fetch menu items for a particular tenant
   Future<void> fetchMenuItems(int tenantId) async {
     final requestId = (_menuItemsRequestIds[tenantId] ?? 0) + 1;
     _menuItemsRequestIds[tenantId] = requestId;
@@ -190,7 +217,6 @@ class CatalogFetchProvider extends ChangeNotifier {
     try {
       final result = await getMenuItems.call(tenantId);
 
-      // Ignore an older request if a newer request has started.
       if (_menuItemsRequestIds[tenantId] == requestId) {
         _menuItemsByTenant[tenantId] = result;
       }
@@ -198,7 +224,6 @@ class CatalogFetchProvider extends ChangeNotifier {
       if (_menuItemsRequestIds[tenantId] == requestId) {
         _menuItemsErrorsByTenant[tenantId] = e.toString();
       }
-      rethrow;
     } finally {
       if (_menuItemsRequestIds[tenantId] == requestId) {
         _loadingMenuItemsByTenant[tenantId] = false;
@@ -207,24 +232,31 @@ class CatalogFetchProvider extends ChangeNotifier {
     }
   }
 
-  // Fetch one menu item
   Future<void> fetchMenuItem(int tenantId, String menuItemId) async {
+    final requestId = ++_menuItemRequestId;
+
     _isLoadingMenuItem = true;
     _menuItemError = null;
     notifyListeners();
 
     try {
-      _selectedMenuItem = await getMenuItem.call(tenantId, menuItemId);
+      final result = await getMenuItem.call(tenantId, menuItemId);
+
+      if (requestId == _menuItemRequestId) {
+        _selectedMenuItem = result;
+      }
     } catch (e) {
-      _menuItemError = e.toString();
-      rethrow;
+      if (requestId == _menuItemRequestId) {
+        _menuItemError = e.toString();
+      }
     } finally {
-      _isLoadingMenuItem = false;
-      notifyListeners();
+      if (requestId == _menuItemRequestId) {
+        _isLoadingMenuItem = false;
+        notifyListeners();
+      }
     }
   }
 
-  // Fetch menu categories for a particular tenant
   Future<void> fetchMenuCategories(int tenantId) async {
     final requestId =
         (_menuCategoriesRequestIds[tenantId] ?? 0) + 1;
@@ -244,7 +276,6 @@ class CatalogFetchProvider extends ChangeNotifier {
       if (_menuCategoriesRequestIds[tenantId] == requestId) {
         _menuCategoriesErrorsByTenant[tenantId] = e.toString();
       }
-      rethrow;
     } finally {
       if (_menuCategoriesRequestIds[tenantId] == requestId) {
         _loadingMenuCategoriesByTenant[tenantId] = false;
@@ -253,20 +284,28 @@ class CatalogFetchProvider extends ChangeNotifier {
     }
   }
 
-  // Fetch one menu category
   Future<void> fetchMenuCategory(int tenantId, int categoryId) async {
+    final requestId = ++_menuCategoryRequestId;
+
     _isLoadingMenuCategory = true;
     _menuCategoryError = null;
     notifyListeners();
 
     try {
-      _selectedMenuCategory = await getMenuCategory.call(tenantId, categoryId);
+      final result = await getMenuCategory.call(tenantId, categoryId);
+
+      if (requestId == _menuCategoryRequestId) {
+        _selectedMenuCategory = result;
+      }
     } catch (e) {
-      _menuCategoryError = e.toString();
-      rethrow;
+      if (requestId == _menuCategoryRequestId) {
+        _menuCategoryError = e.toString();
+      }
     } finally {
-      _isLoadingMenuCategory = false;
-      notifyListeners();
+      if (requestId == _menuCategoryRequestId) {
+        _isLoadingMenuCategory = false;
+        notifyListeners();
+      }
     }
   }
 }
