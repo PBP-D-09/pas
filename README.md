@@ -228,3 +228,11 @@ Environment Flutter dan Android didefinisikan pada `devenv.nix`.
 Untuk menguji integrasi pada emulator Android, jalankan Django di port 8000
 dengan `10.0.2.2` di `ALLOWED_HOSTS`, lalu jalankan
 `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000`.
+
+## AI Disclosure
+
+Kelompok kami menggunakan asisten AI, baik itu coding agents ataupun web chabot biasa. Penggunaan AI digunakan sejak tahap desain dari Figma menjadi sebuah aplikasi mobile. AI digunakan untuk membuat framework template aplikasi (clean architecture) yang kemudian dikembangkan lebih lanjut.
+
+Dalam tahap pengembangan, AI membantu menghasilkan dan mengiterasi kode dalam pembuatan aplikasi khususnya dalam implementasi Django REST Framework, modular clean architecture, API architecture, dan widget development. Sebagian kode implementasi menggunakan atau mengadaptasi kode yang digenerasi oleh AI.
+
+Keputusan dalam menggunakan kode yang digenerasi AI berada pada setiap anggota kelompok. Kami bertanggung jawab memahami kode yang digunakan, memeriksa kesesuaian dengan requirements modul, melakukan testing yang sepadan, serta memperbaiki masalah yang ditemukan selama proses development.
