@@ -185,10 +185,11 @@ class _TenantManagePageState extends State<TenantManagePage>
       message = affectedItems == 0
           ? 'Are you sure you want to delete "$name"?'
           : 'Are you sure you want to delete "$name"? '
-              '$affectedItems menu item(s) will become uncategorized. '
-              'The menu items themselves will not be deleted.';
+                '$affectedItems menu item(s) will become uncategorized. '
+                'The menu items themselves will not be deleted.';
     } else {
-      message = 'Are you sure you want to delete "$name"? '
+      message =
+          'Are you sure you want to delete "$name"? '
           'This action cannot be undone.';
     }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../accounts/domain/entities/account.dart';
 import '../../domain/entities/catalog.dart';
@@ -85,8 +85,7 @@ class CatalogFetchProvider extends ChangeNotifier {
 
   List<TenantCuisine> get tenantCuisines => _tenantCuisines;
 
-  List<AllergenIngredient> get allergenIngredients =>
-      _allergenIngredients;
+  List<AllergenIngredient> get allergenIngredients => _allergenIngredients;
 
   MenuItem? get selectedMenuItem => _selectedMenuItem;
 
@@ -104,8 +103,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   bool get isLoadingMenuCategories =>
       _loadingMenuCategoriesByTenant[_activeTenantId] ?? false;
 
-  String? get menuItemsError =>
-      _menuItemsErrorsByTenant[_activeTenantId];
+  String? get menuItemsError => _menuItemsErrorsByTenant[_activeTenantId];
 
   String? get menuCategoriesError =>
       _menuCategoriesErrorsByTenant[_activeTenantId];
@@ -114,8 +112,7 @@ class CatalogFetchProvider extends ChangeNotifier {
 
   bool get isLoadingTenantCuisines => _isLoadingTenantCuisines;
 
-  bool get isLoadingAllergenIngredients =>
-      _isLoadingAllergenIngredients;
+  bool get isLoadingAllergenIngredients => _isLoadingAllergenIngredients;
 
   bool get isLoadingMenuItem => _isLoadingMenuItem;
 
@@ -258,8 +255,7 @@ class CatalogFetchProvider extends ChangeNotifier {
   }
 
   Future<void> fetchMenuCategories(int tenantId) async {
-    final requestId =
-        (_menuCategoriesRequestIds[tenantId] ?? 0) + 1;
+    final requestId = (_menuCategoriesRequestIds[tenantId] ?? 0) + 1;
     _menuCategoriesRequestIds[tenantId] = requestId;
 
     _loadingMenuCategoriesByTenant[tenantId] = true;

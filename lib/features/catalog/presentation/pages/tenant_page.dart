@@ -36,9 +36,7 @@ class _TenantPageState extends State<TenantPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      context
-          .read<CatalogFetchProvider>()
-          .setActiveTenant(widget.tenantId);
+      context.read<CatalogFetchProvider>().setActiveTenant(widget.tenantId);
 
       _loadMenu();
     });
@@ -52,9 +50,7 @@ class _TenantPageState extends State<TenantPage> {
         provider.fetchMenuItems(widget.tenantId),
         provider.fetchMenuCategories(widget.tenantId),
       ]);
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 
   Future<void> _scrollTo(GlobalKey key) async {
