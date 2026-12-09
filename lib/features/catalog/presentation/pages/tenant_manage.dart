@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sustainabowl_mobile/features/catalog/domain/usecases/manage_catalog.dart';
 
 import '../../domain/entities/catalog.dart';
 import '../providers/fetch_provider.dart';
