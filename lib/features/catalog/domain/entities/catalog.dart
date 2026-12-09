@@ -1,18 +1,12 @@
 class TenantCuisine {
-  const TenantCuisine({
-    required this.id,
-    required this.name,
-  });
+  const TenantCuisine({required this.id, required this.name});
 
   final int id;
   final String name;
 }
 
 class AllergenIngredient {
-  const AllergenIngredient({
-    required this.id,
-    required this.name,
-  });
+  const AllergenIngredient({required this.id, required this.name});
 
   final int id;
   final String name;
@@ -51,5 +45,5 @@ class MenuCategory {
 
   final int id;
   final int tenantId;
-  final String name; 
+  final String name;
 }

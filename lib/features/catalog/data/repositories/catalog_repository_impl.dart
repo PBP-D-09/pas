@@ -7,7 +7,7 @@ import '../models/catalog_model.dart';
 
 class CatalogRepositoryImpl implements CatalogRepository {
   CatalogRepositoryImpl(this.remoteDataSource)
-      : model = AccountModel(remoteDataSource.apiClient.resolve('/'));
+    : model = AccountModel(remoteDataSource.apiClient.resolve('/'));
 
   final CatalogRemoteDataSource remoteDataSource;
   final AccountModel model;
@@ -16,13 +16,9 @@ class CatalogRepositoryImpl implements CatalogRepository {
   Future<Map<int, TenantProfile>> getTenants() async {
     final response = await remoteDataSource.getTenants();
 
-	final data = (response as List<dynamic>)
-      .cast<Map<String, dynamic>>();
+    final data = (response as List<dynamic>).cast<Map<String, dynamic>>();
 
-  	return {
-      for (final json in data)
-      json['id'] as int: model.tenant(json),
-  	};
+    return {for (final json in data) json['id'] as int: model.tenant(json)};
   }
 
   @override
@@ -69,14 +65,10 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Future<MenuItem> getMenuItem(int tenantId, String menuItemId) async {
-    final response = await remoteDataSource.getMenuItem(
-      tenantId,
-      menuItemId,
-    );
+    final response = await remoteDataSource.getMenuItem(tenantId, menuItemId);
 
-    return MenuItemModel.fromJson(
-      Map<String, dynamic>.from(response as Map),
-    ).toEntity();
+    return MenuItemModel.fromJson(Map<String, dynamic>.from(response as Map))
+        .toEntity();
   }
 
   @override
@@ -94,7 +86,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
   }
 
   @override
-  Future<MenuCategory> getMenuCategory(int tenantId,int menuCategoryId) async {
+  Future<MenuCategory> getMenuCategory(int tenantId, int menuCategoryId) async {
     final response = await remoteDataSource.getMenuCategory(
       tenantId,
       menuCategoryId,
@@ -114,7 +106,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required bool vegetarian,
     required int? category,
     required String? allergenInfo,
-    required String token
+    required String token,
   }) async {
     final data = {
       'tenantId': tenantId,
@@ -126,14 +118,10 @@ class CatalogRepositoryImpl implements CatalogRepository {
       'allergen_info': allergenInfo,
     };
 
-    final response = await remoteDataSource.createMenuItem(
-      data,
-      token: token,
-    );
+    final response = await remoteDataSource.createMenuItem(data, token: token);
 
-    return MenuItemModel.fromJson(
-      Map<String, dynamic>.from(response as Map),
-    ).toEntity();
+    return MenuItemModel.fromJson(Map<String, dynamic>.from(response as Map))
+        .toEntity();
   }
 
   @override
@@ -142,10 +130,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required String name,
     required String token,
   }) async {
-    final data = {
-      'tenantId': tenantId,
-      'name': name,
-    };
+    final data = {'tenantId': tenantId, 'name': name};
 
     final response = await remoteDataSource.createMenuCategory(
       data,
@@ -167,7 +152,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required bool vegetarian,
     required int? category,
     required String? allergenInfo,
-    required String token
+    required String token,
   }) async {
     final data = {
       'tenantId': tenantId,
@@ -185,9 +170,8 @@ class CatalogRepositoryImpl implements CatalogRepository {
       token: token,
     );
 
-    return MenuItemModel.fromJson(
-      Map<String, dynamic>.from(response as Map),
-    ).toEntity();
+    return MenuItemModel.fromJson(Map<String, dynamic>.from(response as Map))
+        .toEntity();
   }
 
   @override
@@ -197,10 +181,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required String name,
     required String token,
   }) async {
-    final data = {
-      'tenantId': tenantId,
-      'name': name,
-    };
+    final data = {'tenantId': tenantId, 'name': name};
 
     final response = await remoteDataSource.updateMenuCategory(
       menuCategoryId,
@@ -218,10 +199,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required String menuItemId,
     required String token,
   }) async {
-    await remoteDataSource.deleteMenuItem(
-      menuItemId,
-      token: token,
-    );
+    await remoteDataSource.deleteMenuItem(menuItemId, token: token);
   }
 
   @override
@@ -229,9 +207,6 @@ class CatalogRepositoryImpl implements CatalogRepository {
     required int menuCategoryId,
     required String token,
   }) async {
-    await remoteDataSource.deleteMenuCategory(
-      menuCategoryId,
-      token: token,
-    );
+    await remoteDataSource.deleteMenuCategory(menuCategoryId, token: token);
   }
 }

@@ -102,14 +102,8 @@ class DeleteMenuItem {
 
   final CatalogRepository repository;
 
-  Future<void> call({
-    required String menuItemId,
-    required String token,
-  }) {
-    return repository.deleteMenuItem(
-      menuItemId: menuItemId,
-      token: token,
-    );
+  Future<void> call({required String menuItemId, required String token}) {
+    return repository.deleteMenuItem(menuItemId: menuItemId, token: token);
   }
 }
 
@@ -118,10 +112,7 @@ class DeleteMenuCategory {
 
   final CatalogRepository repository;
 
-  Future<void> call({
-    required int menuCategoryId,
-    required String token,
-  }) {
+  Future<void> call({required int menuCategoryId, required String token}) {
     return repository.deleteMenuCategory(
       menuCategoryId: menuCategoryId,
       token: token,

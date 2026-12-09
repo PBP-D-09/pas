@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:flutter/foundation.dart';
 import '../../../accounts/domain/entities/account.dart';
 import '../../domain/entities/catalog.dart';
 import '../../domain/usecases/get_catalog.dart';
@@ -79,10 +79,9 @@ class CatalogFetchProvider extends ChangeNotifier {
   Map<int, TenantProfile> get tenants => _tenants;
 
   List<TenantCuisine> get tenantCuisines => _tenantCuisines;
-
   List<AllergenIngredient> get allergenIngredients =>
       _allergenIngredients;
-
+  List<MenuItem> get menuItems => _menuItems;
   MenuItem? get selectedMenuItem => _selectedMenuItem;
 
   MenuCategory? get selectedMenuCategory => _selectedMenuCategory;
@@ -110,10 +109,9 @@ class CatalogFetchProvider extends ChangeNotifier {
   bool get isLoadingTenants => _isLoadingTenants;
 
   bool get isLoadingTenantCuisines => _isLoadingTenantCuisines;
-
   bool get isLoadingAllergenIngredients =>
       _isLoadingAllergenIngredients;
-
+  bool get isLoadingMenuItems => _isLoadingMenuItems;
   bool get isLoadingMenuItem => _isLoadingMenuItem;
 
   bool get isLoadingMenuCategory => _isLoadingMenuCategory;
@@ -128,8 +126,8 @@ class CatalogFetchProvider extends ChangeNotifier {
   String? get menuItemError => _menuItemError;
 
   String? get menuCategoryError => _menuCategoryError;
-
-  // Fetch tenants
+  
+  // Fetch tenant
   Future<void> fetchTenants() async {
     _isLoadingTenants = true;
     _tenantsError = null;
@@ -216,8 +214,7 @@ class CatalogFetchProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _selectedMenuItem =
-          await getMenuItem.call(tenantId, menuItemId);
+      _selectedMenuItem = await getMenuItem.call(tenantId, menuItemId);
     } catch (e) {
       _menuItemError = e.toString();
       rethrow;
@@ -257,17 +254,13 @@ class CatalogFetchProvider extends ChangeNotifier {
   }
 
   // Fetch one menu category
-  Future<void> fetchMenuCategory(
-    int tenantId,
-    int categoryId,
-  ) async {
+  Future<void> fetchMenuCategory(int tenantId, int categoryId) async {
     _isLoadingMenuCategory = true;
     _menuCategoryError = null;
     notifyListeners();
 
     try {
-      _selectedMenuCategory =
-          await getMenuCategory.call(tenantId, categoryId);
+      _selectedMenuCategory = await getMenuCategory.call(tenantId, categoryId);
     } catch (e) {
       _menuCategoryError = e.toString();
       rethrow;

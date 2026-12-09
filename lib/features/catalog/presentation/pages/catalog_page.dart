@@ -6,10 +6,7 @@ import '../widgets/catalog_card.dart';
 import 'tenant_page.dart';
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({
-    super.key,
-    this.readToken,
-    });
+  const CatalogPage({super.key, this.readToken});
 
   final Future<String?> Function()? readToken;
 
@@ -44,22 +41,18 @@ class _CatalogPageState extends State<CatalogPage> {
         onRefresh: provider.fetchTenants,
         child: Builder(
           builder: (context) {
-            if (provider.isLoadingTenants &&
-                provider.tenants.isEmpty) {
+            if (provider.isLoadingTenants && provider.tenants.isEmpty) {
               return ListView(
                 children: [
                   SizedBox(
                     height: 400,
-                    child: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: Center(child: CircularProgressIndicator()),
                   ),
                 ],
               );
             }
 
-            if (provider.tenantsError != null &&
-                provider.tenants.isEmpty) {
+            if (provider.tenantsError != null && provider.tenants.isEmpty) {
               return ListView(
                 children: [
                   SizedBox(
@@ -126,8 +119,7 @@ class _CatalogPageState extends State<CatalogPage> {
             return GridView.builder(
               padding: const EdgeInsets.all(16),
               physics: const AlwaysScrollableScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 240,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,

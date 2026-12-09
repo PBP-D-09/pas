@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sustainabowl_mobile/core/errors/app_failure.dart';
 
@@ -140,21 +140,12 @@ class _TenantPageState extends State<TenantPage> {
                 categories.isEmpty)
               const SizedBox(
                 height: 250,
-                child: Center(
-                  child: CircularProgressIndicator(),
-                ),
+                child: Center(child: CircularProgressIndicator()),
               )
             else ...[
-              _buildCategoryNavigation(
-                context,
-                categories,
-                categoryKeys,
-              ),
+              _buildCategoryNavigation(context, categories, categoryKeys),
 
-              _buildAllItemsSection(
-                context,
-                fetchProvider.menuItems,
-              ),
+              _buildAllItemsSection(context, fetchProvider.menuItems),
 
               ...categories.map(
                 (category) => _buildCategorySection(
@@ -192,8 +183,7 @@ class _TenantPageState extends State<TenantPage> {
                   ? Image.network(
                       widget.tenant.photo.toString(),
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) =>
-                          _buildTenantPlaceholder(),
+                      errorBuilder: (_, _, _) => _buildTenantPlaceholder(),
                     )
                   : _buildTenantPlaceholder(),
             ),
@@ -204,9 +194,8 @@ class _TenantPageState extends State<TenantPage> {
           Text(
             widget.tenant.name,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
 
           if (widget.tenant.cuisines.isNotEmpty) ...[
@@ -219,9 +208,7 @@ class _TenantPageState extends State<TenantPage> {
                 return Chip(
                   label: Text(cuisine),
                   backgroundColor: colorScheme.primaryContainer,
-                  labelStyle: TextStyle(
-                    color: colorScheme.onPrimaryContainer,
-                  ),
+                  labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
                   side: BorderSide.none,
                 );
               }).toList(),
@@ -257,83 +244,83 @@ class _TenantPageState extends State<TenantPage> {
                           );
                         },
 
-                        onUpdateCategory: ({
-                          required categoryId,
-                          required name,
-                        }) async {
-                          final token = await widget.readToken?.call();
+                        onUpdateCategory:
+                            ({required categoryId, required name}) async {
+                              final token = await widget.readToken?.call();
 
-                          if (token == null) {
-                            throw const AppFailure(
-                              'Authentication token is unavailable.',
-                            );
-                          }
+                              if (token == null) {
+                                throw const AppFailure(
+                                  'Authentication token is unavailable.',
+                                );
+                              }
 
-                          await provider.updateMenuCategoryData(
-                            menuCategoryId: categoryId,
-                            tenantId: widget.tenantId,
-                            name: name,
-                            token: token,
-                          );
-                        },
+                              await provider.updateMenuCategoryData(
+                                menuCategoryId: categoryId,
+                                tenantId: widget.tenantId,
+                                name: name,
+                                token: token,
+                              );
+                            },
 
-                        onCreateMenuItem: ({
-                          required name,
-                          required description,
-                          required price,
-                          required vegetarian,
-                          category,
-                          allergenInfo,
-                        }) async {
-                          final token = await widget.readToken?.call();
+                        onCreateMenuItem:
+                            ({
+                              required name,
+                              required description,
+                              required price,
+                              required vegetarian,
+                              category,
+                              allergenInfo,
+                            }) async {
+                              final token = await widget.readToken?.call();
 
-                          if (token == null) {
-                            throw const AppFailure(
-                              'Authentication token is unavailable.',
-                            );
-                          }
+                              if (token == null) {
+                                throw const AppFailure(
+                                  'Authentication token is unavailable.',
+                                );
+                              }
 
-                          await provider.createMenuItemData(
-                            tenantId: widget.tenantId,
-                            name: name,
-                            description: description,
-                            price: price,
-                            vegetarian: vegetarian,
-                            category: category,
-                            allergenInfo: allergenInfo,
-                            token: token,
-                          );
-                        },
+                              await provider.createMenuItemData(
+                                tenantId: widget.tenantId,
+                                name: name,
+                                description: description,
+                                price: price,
+                                vegetarian: vegetarian,
+                                category: category,
+                                allergenInfo: allergenInfo,
+                                token: token,
+                              );
+                            },
 
-                        onUpdateMenuItem: ({
-                          required menuItemId,
-                          required name,
-                          required description,
-                          required price,
-                          required vegetarian,
-                          category,
-                          allergenInfo,
-                        }) async {
-                          final token = await widget.readToken?.call();
+                        onUpdateMenuItem:
+                            ({
+                              required menuItemId,
+                              required name,
+                              required description,
+                              required price,
+                              required vegetarian,
+                              category,
+                              allergenInfo,
+                            }) async {
+                              final token = await widget.readToken?.call();
 
-                          if (token == null) {
-                            throw const AppFailure(
-                              'Authentication token is unavailable.',
-                            );
-                          }
+                              if (token == null) {
+                                throw const AppFailure(
+                                  'Authentication token is unavailable.',
+                                );
+                              }
 
-                          await provider.updateMenuItemData(
-                            menuItemId: menuItemId,
-                            tenantId: widget.tenantId,
-                            name: name,
-                            description: description,
-                            price: price,
-                            vegetarian: vegetarian,
-                            category: category,
-                            allergenInfo: allergenInfo,
-                            token: token,
-                          );
-                        },
+                              await provider.updateMenuItemData(
+                                menuItemId: menuItemId,
+                                tenantId: widget.tenantId,
+                                name: name,
+                                description: description,
+                                price: price,
+                                vegetarian: vegetarian,
+                                category: category,
+                                allergenInfo: allergenInfo,
+                                token: token,
+                              );
+                            },
 
                         onDeleteCategory: (id) async {
                           final token = await widget.readToken?.call();
@@ -394,9 +381,7 @@ class _TenantPageState extends State<TenantPage> {
           const SizedBox(height: 8),
           Text(
             'Restaurant',
-            style: TextStyle(
-              color: colorScheme.onPrimaryContainer,
-            ),
+            style: TextStyle(color: colorScheme.onPrimaryContainer),
           ),
         ],
       ),
@@ -420,9 +405,8 @@ class _TenantPageState extends State<TenantPage> {
           children: [
             Text(
               'Menu',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 12),
@@ -445,9 +429,7 @@ class _TenantPageState extends State<TenantPage> {
                       padding: const EdgeInsets.only(right: 8),
                       child: ActionChip(
                         label: Text(category.name),
-                        onPressed: () => _scrollTo(
-                          categoryKeys[category.id]!,
-                        ),
+                        onPressed: () => _scrollTo(categoryKeys[category.id]!),
                       ),
                     );
                   }),
@@ -461,10 +443,7 @@ class _TenantPageState extends State<TenantPage> {
   }
 
   // All menu items
-  Widget _buildAllItemsSection(
-    BuildContext context,
-    List<MenuItem> menuItems,
-  ) {
+  Widget _buildAllItemsSection(BuildContext context, List<MenuItem> menuItems) {
     return Padding(
       key: _allItemsKey,
       padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
@@ -473,9 +452,8 @@ class _TenantPageState extends State<TenantPage> {
         children: [
           Text(
             'All items',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 16),
@@ -513,9 +491,8 @@ class _TenantPageState extends State<TenantPage> {
         children: [
           Text(
             category.name,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
@@ -542,9 +519,7 @@ class _TenantPageState extends State<TenantPage> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Text(
         message,
@@ -557,10 +532,7 @@ class _TenantPageState extends State<TenantPage> {
 
 // Menu item card
 class MenuItemCard extends StatelessWidget {
-  const MenuItemCard({
-    super.key,
-    required this.item,
-  });
+  const MenuItemCard({super.key, required this.item});
 
   final MenuItem item;
 
@@ -597,12 +569,8 @@ class MenuItemCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         item.name,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
 
@@ -652,9 +620,9 @@ class MenuItemCard extends StatelessWidget {
                 Text(
                   'Rp ${item.price}',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -674,9 +642,7 @@ class MenuItemCard extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         'No image available',
-        style: TextStyle(
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(color: colorScheme.onSurfaceVariant),
       ),
     );
   }

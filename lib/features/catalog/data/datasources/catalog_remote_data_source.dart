@@ -20,21 +20,15 @@ class CatalogRemoteDataSource {
   }
 
   Future<Object?> getMenuItems(int tenantId) {
-    return apiClient.get(
-      '${_prefix}tenants/$tenantId/menu-item/',
-    );
+    return apiClient.get('${_prefix}tenants/$tenantId/menu-item/');
   }
 
   Future<Object?> getMenuItem(int tenantId, String menuItemId) {
-    return apiClient.get(
-      '${_prefix}tenants/$tenantId/menu-item/$menuItemId/',
-    );
+    return apiClient.get('${_prefix}tenants/$tenantId/menu-item/$menuItemId/');
   }
 
   Future<Object?> getMenuCategories(int tenantId) {
-    return apiClient.get(
-      '${_prefix}tenants/$tenantId/menu-category/',
-    );
+    return apiClient.get('${_prefix}tenants/$tenantId/menu-category/');
   }
 
   Future<Object?> getMenuCategory(int tenantId, int menuCategoryId) {
@@ -43,7 +37,10 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<Object?> createMenuItem(Map<String, Object?> data, {required String token}) {
+  Future<Object?> createMenuItem(
+    Map<String, Object?> data, {
+    required String token,
+  }) {
     return apiClient.request(
       'POST',
       '${_prefix}tenants/menu-item/save/',
@@ -52,7 +49,10 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<Object?> createMenuCategory(Map<String, Object?> data, {required String token}) {
+  Future<Object?> createMenuCategory(
+    Map<String, Object?> data, {
+    required String token,
+  }) {
     return apiClient.request(
       'POST',
       '${_prefix}tenants/menu-category/save/',
@@ -61,7 +61,11 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<Object?> updateMenuItem(String menuItemId, Map<String, Object?> data, {required String token}) {
+  Future<Object?> updateMenuItem(
+    String menuItemId,
+    Map<String, Object?> data, {
+    required String token,
+  }) {
     return apiClient.request(
       'PATCH',
       '${_prefix}tenants/menu-item/$menuItemId/save/',
@@ -70,7 +74,11 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<Object?> updateMenuCategory(int menuCategoryId, Map<String, Object?> data, {required String token}) {
+  Future<Object?> updateMenuCategory(
+    int menuCategoryId,
+    Map<String, Object?> data, {
+    required String token,
+  }) {
     return apiClient.request(
       'PATCH',
       '${_prefix}tenants/menu-category/$menuCategoryId/save/',
@@ -87,7 +95,10 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<Object?> deleteMenuCategory(int menuCategoryId, {required String token}) {
+  Future<Object?> deleteMenuCategory(
+    int menuCategoryId, {
+    required String token,
+  }) {
     return apiClient.request(
       'DELETE',
       '${_prefix}tenants/menu-category/$menuCategoryId/delete/',

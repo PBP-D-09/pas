@@ -134,6 +134,27 @@ Endpoint Django REST Framework modul **Reviews**:
 | `/api/v1/reviews/<id>/` | DELETE | Pemilik review |
 | `/api/v1/reviews/<id>/helpful/` | POST | Pengguna yang login |
 
+Endpoint Django REST Framework modul **Orders** (keranjang, checkout, dan riwayat pesanan):
+
+| Endpoint                                  | Method        | Akses     |
+| ----------------------------------------- | ------------- | --------- |
+| `/api/v1/orders/`                         | GET           | Pelanggan |
+| `/api/v1/orders/<uuid>/`                  | GET           | Pemilik   |
+| `/api/v1/orders/<uuid>/cancel/`           | POST          | Pemilik   |
+| `/api/v1/orders/<uuid>/note/`             | PATCH         | Pemilik   |
+| `/api/v1/orders/<uuid>/reorder/`          | POST          | Pemilik   |
+| `/api/v1/orders/cart/`                    | GET           | Pelanggan |
+| `/api/v1/orders/cart/items/`              | POST          | Pelanggan |
+| `/api/v1/orders/cart/items/<uuid>/`       | PATCH/DELETE  | Pemilik   |
+| `/api/v1/orders/checkout/`                | GET/POST      | Pelanggan |
+
+Catatan modul Orders:
+
+- `GET /api/v1/orders/` menerima filter `status` (`pending`, `processing`, `on_the_way`, `delivered`, `cancelled`) dan `date_range` (`today`, `7_days`, `30_days`, atau `custom` dengan `start_date`/`end_date` berformat `YYYY-MM-DD`). Respons juga berisi `status_counts` dan jumlah wadah reusable yang belum dikembalikan.
+- `GET checkout/` mengembalikan isi keranjang, alamat tersimpan (dari modul Map) beserta ongkir dan estimasi waktu, serta pilihan kemasan. Reusable container otomatis `disabled` jika stok wadah salah satu tenan habis. `POST checkout/` menerima `address_id`, `packaging_type`, dan `delivery_notes`, lalu membalas pesanan baru dengan status `201`.
+- Harga, ongkir, biaya kemasan, dan Eco Points selalu dihitung ulang di server. Aplikasi mobile tidak pernah mengirim angka harga.
+- Pesanan hanya bisa dibatalkan dan catatannya hanya bisa diubah selama statusnya `pending`. Pesanan, item keranjang, dan alamat milik pengguna lain dibalas `404`, dan akun tenan dibalas `403`.
+
 ## Pembagian Tugas
 
 ### Accounts (Joachim Susatiyo)
@@ -152,6 +173,17 @@ Modul Catalog menampilkan restoran tenan yang terdaftar dan menampilkan menu ite
 - **katalog menu tenan**: menampilkan semua menu yang telah dibuat oleh tenan yang dapat diorder dengan mengeklik card menu tersebut. memerlukan login untuk mengakses
 - **management item menu dan category**: untuk setiap tenan yang mengakses halaman katalog menunya masing-masing, terdapat opsi untuk berpindah halaman untuk mengurus pembuatan menu baru dan kategori baru per tenan
 - **integrasi**: data tenan berasal dari endpoint `/api/v1/catalog`.
+
+### Orders (Anantha Kamal Eirian)
+
+Modul Orders menangani keranjang belanja, checkout dengan kemasan ramah lingkungan, dan riwayat pesanan pelanggan, sama seperti halaman Orders di web.
+
+- **Keranjang**: melihat isi keranjang, mengubah jumlah item dengan stepper, dan menghapus item.
+- **Checkout**: memilih alamat pengiriman tersimpan (beserta ongkir dan estimasi waktu), memilih reusable container atau compostable box (beserta biaya dan Eco Points), serta menulis catatan pengiriman. Setelah pesanan dibuat, aplikasi menampilkan halaman konfirmasi.
+- **Riwayat pesanan (My orders)**: daftar pesanan dengan filter status dan rentang tanggal, pengingat pengembalian wadah reusable, pembatalan pesanan `pending`, pengubahan catatan pengiriman, pesan ulang (Order again), serta tombol Review yang membuka tab Reviews (rute `AppRoutes.menuReviews`) untuk menu dari pesanan yang sudah `delivered`.
+- **Login**: tab Orders hanya untuk pelanggan. Status login dibaca dari `AccountsProvider`, dan setiap request membawa token sesi Accounts. Tamu diarahkan ke tab Accounts, sedangkan akun tenant mendapat pesan bahwa pemesanan khusus pelanggan.
+- **Tambah ke keranjang dari Catalog**: `OrdersRepository` dipasang sebagai provider di `app.dart`, sehingga halaman menu cukup memanggil `showAddToCartDialog(context, menuItemId: ..., menuName: ..., price: ...)` dari `lib/features/orders/presentation/widgets/add_to_cart_dialog.dart` untuk menampilkan dialog konfirmasi jumlah.
+- **Struktur**: `lib/features/orders/` mengikuti Clean Architecture (`data`, `domain`, `presentation`). Tes ada di `test/features/orders/`.
 
 ### Map (Awiddy Munaya Rajanadoli)
 

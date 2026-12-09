@@ -25,22 +25,16 @@ Future<T?> showBlurredForm<T>({
 }
 
 class MenuCategoryForm extends StatefulWidget {
-  const MenuCategoryForm({
-    super.key,
-    this.initialName,
-    required this.onSubmit,
-  });
+  const MenuCategoryForm({super.key, this.initialName, required this.onSubmit});
 
   final String? initialName;
   final Future<void> Function(String name) onSubmit;
 
   @override
-  State<MenuCategoryForm> createState() =>
-      _MenuCategoryFormState();
+  State<MenuCategoryForm> createState() => _MenuCategoryFormState();
 }
 
-class _MenuCategoryFormState
-    extends State<MenuCategoryForm> {
+class _MenuCategoryFormState extends State<MenuCategoryForm> {
   late final TextEditingController _nameController;
   final _formKey = GlobalKey<FormState>();
 
@@ -50,9 +44,7 @@ class _MenuCategoryFormState
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(
-      text: widget.initialName ?? '',
-    );
+    _nameController = TextEditingController(text: widget.initialName ?? '');
   }
 
   @override
@@ -85,12 +77,8 @@ class _MenuCategoryFormState
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return _FormContainer(
-      title: widget.initialName == null
-          ? 'Create Category'
-          : 'Edit Category',
+      title: widget.initialName == null ? 'Create Category' : 'Edit Category',
       subtitle: 'Organize your menu items into categories.',
       isSubmitting: _isSubmitting,
       error: _error,
@@ -146,7 +134,8 @@ class MenuItemForm extends StatefulWidget {
     required bool vegetarian,
     int? category,
     String? allergenInfo,
-  }) onSubmit;
+  })
+  onSubmit;
 
   @override
   State<MenuItemForm> createState() => _MenuItemFormDialogState();
@@ -170,9 +159,7 @@ class _MenuItemFormDialogState extends State<MenuItemForm> {
   void initState() {
     super.initState();
 
-    _nameController = TextEditingController(
-      text: widget.initialName ?? '',
-    );
+    _nameController = TextEditingController(text: widget.initialName ?? '');
     _descriptionController = TextEditingController(
       text: widget.initialDescription ?? '',
     );
@@ -230,9 +217,7 @@ class _MenuItemFormDialogState extends State<MenuItemForm> {
   @override
   Widget build(BuildContext context) {
     return _FormContainer(
-      title: widget.initialName == null
-          ? 'Create Menu Item'
-          : 'Edit Menu Item',
+      title: widget.initialName == null ? 'Create Menu Item' : 'Edit Menu Item',
       subtitle: 'Enter the details of your menu item.',
       isSubmitting: _isSubmitting,
       error: _error,
@@ -295,7 +280,7 @@ class _MenuItemFormDialogState extends State<MenuItemForm> {
             const SizedBox(height: 14),
 
             DropdownButtonFormField<int>(
-              value: _categoryId,
+              initialValue: _categoryId,
               decoration: const InputDecoration(
                 labelText: 'Category',
                 prefixIcon: Icon(Icons.category_outlined),
@@ -386,16 +371,14 @@ class _FormContainer extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(
               subtitle,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 24),
 
@@ -403,10 +386,7 @@ class _FormContainer extends StatelessWidget {
 
             if (error != null) ...[
               const SizedBox(height: 12),
-              Text(
-                error!,
-                style: TextStyle(color: colorScheme.error),
-              ),
+              Text(error!, style: TextStyle(color: colorScheme.error)),
             ],
 
             const SizedBox(height: 24),
@@ -429,9 +409,7 @@ class _FormContainer extends StatelessWidget {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Text('Save'),
                   ),

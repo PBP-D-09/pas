@@ -24,6 +24,7 @@ void main() {
     final client = HttpApiClient(
       client: MockClient((request) async {
         return switch (request.url.path) {
+          '/api/v1/catalog/tenant/' => http.Response('[]', 200),
           '/api/v1/reviews/menus/' => http.Response(
             '{"results":[],"next":null,"previous":null}',
             200,
@@ -45,8 +46,8 @@ void main() {
 
     final cases = {
       'Accounts': 'Masuk ke SustainaBowl',
-      'Catalog': 'Catalog module',
-      'Orders': 'Orders module',
+      'Catalog': 'Explore Restaurants',
+      'Orders': 'Log in to see your orders',
       'Map': 'Peta Tenan',
       'Reviews': 'Pilih menu',
     };

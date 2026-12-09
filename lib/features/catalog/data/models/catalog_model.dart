@@ -1,10 +1,7 @@
 import '../../domain/entities/catalog.dart';
 
 class TenantCuisineModel {
-  const TenantCuisineModel({
-    required this.id,
-    required this.name,
-  });
+  const TenantCuisineModel({required this.id, required this.name});
 
   final int id;
   final String name;
@@ -17,25 +14,16 @@ class TenantCuisineModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-    };
+    return {'id': id, 'name': name};
   }
 
   TenantCuisine toEntity() {
-    return TenantCuisine(
-      id: id,
-      name: name
-    );
+    return TenantCuisine(id: id, name: name);
   }
 }
 
 class AllergenIngredientModel {
-  const AllergenIngredientModel({
-    required this.id,
-    required this.name,
-  });
+  const AllergenIngredientModel({required this.id, required this.name});
 
   final int id;
   final String name;
@@ -48,17 +36,11 @@ class AllergenIngredientModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-    };
+    return {'id': id, 'name': name};
   }
 
   AllergenIngredient toEntity() {
-    return AllergenIngredient(
-      id: id,
-      name: name
-    );
+    return AllergenIngredient(id: id, name: name);
   }
 }
 
@@ -129,7 +111,7 @@ class MenuItemModel {
   }
 }
 
-class MenuCategoryModel{
+class MenuCategoryModel {
   const MenuCategoryModel({
     required this.id,
     required this.tenantId,
@@ -149,18 +131,10 @@ class MenuCategoryModel{
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      "id": id,
-      "tenantId": tenantId,
-      "name": name,
-    };
+    return {"id": id, "tenantId": tenantId, "name": name};
   }
 
   MenuCategory toEntity() {
-    return MenuCategory(
-      id: id,
-      tenantId: tenantId,
-      name: name
-    );
+    return MenuCategory(id: id, tenantId: tenantId, name: name);
   }
 }

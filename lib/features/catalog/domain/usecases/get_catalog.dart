@@ -18,8 +18,7 @@ class GetTenantCuisines {
 
   final CatalogRepository repository;
 
-  Future<List<TenantCuisine>> call() =>
-    repository.getTenantCuisines();
+  Future<List<TenantCuisine>> call() => repository.getTenantCuisines();
 }
 
 class GetAllergenIngredients {
@@ -28,7 +27,7 @@ class GetAllergenIngredients {
   final CatalogRepository repository;
 
   Future<List<AllergenIngredient>> call() =>
-    repository.getAllergenIngredients();
+      repository.getAllergenIngredients();
 }
 
 class GetMenuItems {
@@ -37,7 +36,7 @@ class GetMenuItems {
   final CatalogRepository repository;
 
   Future<List<MenuItem>> call(int tenantId) =>
-    repository.getMenuItems(tenantId);
+      repository.getMenuItems(tenantId);
 }
 
 class GetMenuItem {
@@ -46,7 +45,7 @@ class GetMenuItem {
   final CatalogRepository repository;
 
   Future<MenuItem> call(int tenantId, String menuId) =>
-    repository.getMenuItem(tenantId, menuId);
+      repository.getMenuItem(tenantId, menuId);
 }
 
 class GetMenuCategories {
@@ -55,7 +54,7 @@ class GetMenuCategories {
   final CatalogRepository repository;
 
   Future<List<MenuCategory>> call(int tenantId) =>
-    repository.getMenuCategories(tenantId);
+      repository.getMenuCategories(tenantId);
 }
 
 class GetMenuCategory {
@@ -64,5 +63,5 @@ class GetMenuCategory {
   final CatalogRepository repository;
 
   Future<MenuCategory> call(int tenantId, int categoryId) =>
-    repository.getMenuCategory(tenantId, categoryId);
+      repository.getMenuCategory(tenantId, categoryId);
 }
