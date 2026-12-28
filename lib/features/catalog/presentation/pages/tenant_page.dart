@@ -14,7 +14,7 @@ class TenantPage extends StatefulWidget {
     super.key,
     required this.tenantId,
     required this.tenant,
-    this.readToken,
+    required this.readToken,
   });
 
   final int tenantId;
@@ -27,7 +27,11 @@ class TenantPage extends StatefulWidget {
 
 class _TenantPageState extends State<TenantPage> {
   final ScrollController _scrollController = ScrollController();
+
   final GlobalKey _allItemsKey = GlobalKey();
+
+  // Keep category keys in State so they survive widget rebuilds.
+  final Map<int, GlobalKey> _categoryKeys = {};
 
   @override
   void initState() {
@@ -51,6 +55,21 @@ class _TenantPageState extends State<TenantPage> {
         provider.fetchMenuCategories(widget.tenantId),
       ]);
     } catch (_) {}
+  }
+
+  // Maintain stable GlobalKeys for the currently available categories.
+  void _syncCategoryKeys(List<MenuCategory> categories) {
+    final categoryIds = categories.map((category) => category.id).toSet();
+
+    // Remove keys belonging to categories that no longer exist.
+    _categoryKeys.removeWhere(
+      (categoryId, _) => !categoryIds.contains(categoryId),
+    );
+
+    // Create keys only for newly added categories.
+    for (final category in categories) {
+      _categoryKeys.putIfAbsent(category.id, () => GlobalKey());
+    }
   }
 
   Future<void> _scrollTo(GlobalKey key) async {
@@ -90,10 +109,8 @@ class _TenantPageState extends State<TenantPage> {
 
     final categories = fetchProvider.menuCategories;
 
-    // A key for each category section, used by category navigation.
-    final categoryKeys = <int, GlobalKey>{
-      for (final category in categories) category.id: GlobalKey(),
-    };
+    // Keep category keys synchronized with the fetched categories.
+    _syncCategoryKeys(categories);
 
     final isLoading =
         fetchProvider.isLoadingMenuItems ||
@@ -111,48 +128,58 @@ class _TenantPageState extends State<TenantPage> {
       ),
       body: RefreshIndicator(
         onRefresh: _loadMenu,
-        child: ListView(
+        child: SingleChildScrollView(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            _buildTenantHeader(context, canManage, manageProvider),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildTenantHeader(context, canManage, manageProvider),
 
-            if (hasError)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+              if (hasError)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    fetchProvider.menuItemsError ??
+                        fetchProvider.menuCategoriesError!,
+                    style: TextStyle(color: colorScheme.error),
+                  ),
                 ),
-                child: Text(
-                  fetchProvider.menuItemsError ??
-                      fetchProvider.menuCategoriesError!,
-                  style: TextStyle(color: colorScheme.error),
-                ),
-              ),
 
-            if (isLoading &&
-                fetchProvider.menuItems.isEmpty &&
-                categories.isEmpty)
-              const SizedBox(
-                height: 250,
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else ...[
-              _buildCategoryNavigation(context, categories, categoryKeys),
-
-              _buildAllItemsSection(context, fetchProvider.menuItems),
-
-              ...categories.map(
-                (category) => _buildCategorySection(
+              if (isLoading &&
+                  fetchProvider.menuItems.isEmpty &&
+                  categories.isEmpty)
+                const SizedBox(
+                  height: 250,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else ...[
+                _buildCategoryNavigation(
                   context,
-                  category,
-                  fetchProvider.menuItems,
-                  categoryKeys[category.id]!,
+                  categories,
+                  _categoryKeys,
                 ),
-              ),
+
+                _buildAllItemsSection(
+                  context,
+                  fetchProvider.menuItems,
+                ),
+
+                ...categories.map(
+                  (category) => _buildCategorySection(
+                    context,
+                    category,
+                    fetchProvider.menuItems,
+                    _categoryKeys[category.id]!,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -204,7 +231,9 @@ class _TenantPageState extends State<TenantPage> {
                 return Chip(
                   label: Text(cuisine),
                   backgroundColor: colorScheme.primaryContainer,
-                  labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
+                  labelStyle: TextStyle(
+                    color: colorScheme.onPrimaryContainer,
+                  ),
                   side: BorderSide.none,
                 );
               }).toList(),
@@ -425,7 +454,8 @@ class _TenantPageState extends State<TenantPage> {
                       padding: const EdgeInsets.only(right: 8),
                       child: ActionChip(
                         label: Text(category.name),
-                        onPressed: () => _scrollTo(categoryKeys[category.id]!),
+                        onPressed: () =>
+                            _scrollTo(categoryKeys[category.id]!),
                       ),
                     );
                   }),
@@ -439,7 +469,10 @@ class _TenantPageState extends State<TenantPage> {
   }
 
   // All menu items
-  Widget _buildAllItemsSection(BuildContext context, List<MenuItem> menuItems) {
+  Widget _buildAllItemsSection(
+    BuildContext context,
+    List<MenuItem> menuItems,
+  ) {
     return Padding(
       key: _allItemsKey,
       padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
@@ -515,7 +548,9 @@ class _TenantPageState extends State<TenantPage> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outlineVariant,
+        ),
       ),
       child: Text(
         message,

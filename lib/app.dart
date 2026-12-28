@@ -67,12 +67,15 @@ class _SustainaBowlAppState extends State<SustainaBowlApp> {
     );
 
     // Catalog
-    final catalogProviders = CatalogDependencies.create(_httpClient);
+    final catalogProviders = CatalogDependencies.create(
+      _httpClient,
+      readToken: sessionStorage.readToken,
+    );
 
     _catalogFetch = catalogProviders.fetchProvider;
     _catalogManage = catalogProviders.manageProvider;
 
-    // Orders (keranjang & pesanan pelanggan, memakai token sesi Accounts)
+    // Orders
     _ordersRepository = OrdersRepositoryImpl(
       remoteDataSource: OrdersRemoteDataSource(
         apiClient: _httpClient,

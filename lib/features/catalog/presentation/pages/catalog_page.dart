@@ -6,7 +6,7 @@ import '../widgets/catalog_card.dart';
 import 'tenant_page.dart';
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key, this.readToken});
+  const CatalogPage({super.key, required this.readToken});
 
   final Future<String?> Function()? readToken;
 
