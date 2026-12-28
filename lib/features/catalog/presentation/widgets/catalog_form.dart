@@ -97,6 +97,9 @@ class _MenuCategoryFormState extends State<MenuCategoryForm> {
             if (value == null || value.trim().isEmpty) {
               return 'Category name is required.';
             }
+            else if (value.length < 3 || value.length > 20) {
+              return 'Category name can only be between 3 and 20 characters long';
+            }
             return null;
           },
         ),
@@ -198,9 +201,7 @@ class _MenuItemFormDialogState extends State<MenuItemForm> {
         price: int.parse(_priceController.text.trim()),
         vegetarian: _vegetarian,
         category: _categoryId,
-        allergenInfo: _allergenController.text.trim().isEmpty
-            ? null
-            : _allergenController.text.trim(),
+        allergenInfo: _allergenController.text.trim(),
       );
 
       if (mounted) Navigator.pop(context, true);

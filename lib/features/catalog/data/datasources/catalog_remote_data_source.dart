@@ -1,12 +1,40 @@
 import '../../../../core/network/http_api_client.dart';
 
 class CatalogRemoteDataSource {
-  const CatalogRemoteDataSource(this.apiClient);
+  const CatalogRemoteDataSource({
+    required this.apiClient,
+    required this.readToken,
+  });
 
   final HttpApiClient apiClient;
+  final Future<String?> Function() readToken;
 
   static const _prefix = '/api/v1/catalog/';
 
+  // Retrieves the token and rejects requests without one.
+  Future<String> _requireToken() async {
+    final token = await readToken();
+
+    if (token == null || token.trim().isEmpty) {
+      throw StateError('Authentication token is missing.');
+    }
+
+    return token;
+  }
+
+  // Authenticated GET request.
+  Future<Object?> _authenticatedGet(String path) async {
+    final token = await _requireToken();
+
+    return apiClient.request(
+      'GET',
+      path,
+      token: token,
+    );
+  }
+
+  // Public GET requests (retain these as public if your Django
+  // endpoints allow unauthenticated access).
   Future<Object?> getTenants() {
     return apiClient.get('${_prefix}tenants/');
   }
@@ -19,24 +47,32 @@ class CatalogRemoteDataSource {
     return apiClient.get('${_prefix}allergen-ingredient/');
   }
 
+  // Authenticated menu GET requests.
   Future<Object?> getMenuItems(int tenantId) {
-    return apiClient.get('${_prefix}tenants/$tenantId/menu-item/');
+    return _authenticatedGet(
+      '${_prefix}tenants/$tenantId/menu-item/',
+    );
   }
 
   Future<Object?> getMenuItem(int tenantId, String menuItemId) {
-    return apiClient.get('${_prefix}tenants/$tenantId/menu-item/$menuItemId/');
+    return _authenticatedGet(
+      '${_prefix}tenants/$tenantId/menu-item/$menuItemId/',
+    );
   }
 
   Future<Object?> getMenuCategories(int tenantId) {
-    return apiClient.get('${_prefix}tenants/$tenantId/menu-category/');
+    return _authenticatedGet(
+      '${_prefix}tenants/$tenantId/menu-category/',
+    );
   }
 
   Future<Object?> getMenuCategory(int tenantId, int menuCategoryId) {
-    return apiClient.get(
+    return _authenticatedGet(
       '${_prefix}tenants/$tenantId/menu-category/$menuCategoryId/',
     );
   }
 
+  // Create operations.
   Future<Object?> createMenuItem(
     Map<String, Object?> data, {
     required String token,
@@ -61,6 +97,7 @@ class CatalogRemoteDataSource {
     );
   }
 
+  // Update operations.
   Future<Object?> updateMenuItem(
     String menuItemId,
     Map<String, Object?> data, {
@@ -87,7 +124,11 @@ class CatalogRemoteDataSource {
     );
   }
 
-  Future<Object?> deleteMenuItem(String menuItemId, {required String token}) {
+  // Delete operations.
+  Future<Object?> deleteMenuItem(
+    String menuItemId, {
+    required String token,
+  }) {
     return apiClient.request(
       'DELETE',
       '${_prefix}tenants/menu-item/$menuItemId/delete/',

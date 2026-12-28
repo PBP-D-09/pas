@@ -22,9 +22,15 @@ class CatalogProviderSet {
 class CatalogDependencies {
   const CatalogDependencies._();
 
-  static CatalogProviderSet create(HttpApiClient httpClient) {
+  static CatalogProviderSet create(
+    HttpApiClient httpClient, {
+    required Future<String?> Function() readToken,
+  }) {
     final repository = CatalogRepositoryImpl(
-      CatalogRemoteDataSource(httpClient),
+      CatalogRemoteDataSource(
+        apiClient: httpClient,
+        readToken: readToken,
+      ),
     );
 
     return CatalogProviderSet(
